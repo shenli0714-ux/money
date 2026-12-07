@@ -1,0 +1,49 @@
+name: USD Bounty Radar
+
+on:
+  schedule:
+    # 每 2 小時巡邏一次
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bounty-radar
+  cancel-in-progress: false
+
+jobs:
+  bounty-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bounty radar
+        env:
+          DISCORD_BOUNTY_WEBHOOK: ${{ secrets.DISCORD_BOUNTY_WEBHOOK }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python src/bounty_radar.py
+
+      - name: Commit and push updated seen_bounties.json
+        run: |
+          if ! git diff --quiet data/seen_bounties.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/seen_bounties.json
+            git commit -m "chore(radar): update seen_bounties.json [skip ci]"
+            git push
+          else
+            echo "No changes in data/seen_bounties.json"
+          fi
