@@ -1,7 +1,9 @@
-"""Module A: Daily Revenue War Room (每日收益戰情室).
+"""Module 0: Daily Revenue War Room (0 號戰情室日報).
 
-Queries read-only Solana mainnet USDC balance, merges with data/ledger.json,
-calculates Google AI Ultra upgrade progress bars, and posts a Discord Embed.
+Queries read-only Solana mainnet USDC balance, fetches live Apify Store
+revenue metrics for Engine #2 (`oblong_jabuticaba/fda-drug-intelligence-actor`),
+merges with data/ledger.json, calculates 3-month Gemini Ultra upgrade progress
+bars (US$375 ~ US$750), and posts a Discord Embed.
 """
 
 from __future__ import annotations
@@ -17,14 +19,23 @@ from typing import Any
 import requests
 from dotenv import load_dotenv
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from apify_revenue import (  # noqa: E402
+    DEFAULT_ACTOR_SLUG,
+    ApifyRevenueReport,
+    fetch_apify_fda_revenue,
+)
+
 SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
 USDC_MINT_ADDRESS = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 
-TARGET_1_USD = 375.0  # 優惠解鎖線
-TARGET_2_USD = 750.0  # 3 個月原價安全線
+TARGET_1_USD = 375.0  # 3 個月 Gemini Ultra 優惠解鎖線
+TARGET_2_USD = 750.0  # 3 個月 Gemini Ultra 原價安全線
 
 TAIPEI_TZ = timezone(timedelta(hours=8))
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LEDGER_PATH = PROJECT_ROOT / "data" / "ledger.json"
 
 
@@ -130,13 +141,17 @@ def format_gap(current: float, target: float) -> str:
 def build_discord_payload(
     solana_usdc: float,
     ledger: dict[str, Any],
-    warning: str | None = None,
+    apify_report: ApifyRevenueReport,
+    warnings: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build Discord Webhook Embed payload."""
     whop_usd = ledger["whop_usd"]
-    apify_usd = ledger["apify_usd"]
+    ledger_apify_usd = ledger["apify_usd"]
     other_usd = ledger["other_usd"]
-    total_usd = round(solana_usdc + whop_usd + apify_usd + other_usd, 2)
+
+    apify_live_usd = round(apify_report.all_time_net_usd, 2)
+    apify_total_usd = round(ledger_apify_usd + apify_live_usd, 2)
+    total_usd = round(solana_usdc + apify_total_usd + whop_usd + other_usd, 2)
 
     now_tw = datetime.now(TAIPEI_TZ)
     date_str = now_tw.strftime("%Y-%m-%d")
@@ -149,9 +164,28 @@ def build_discord_payload(
     progress_text = (
         f"**目標線 1（優惠解鎖 US${TARGET_1_USD:,.0f}）**\n"
         f"`{bar_t1}`（{gap_t1}）\n\n"
-        f"**目標線 2（3 個月安全線 US${TARGET_2_USD:,.0f}）**\n"
+        f"**目標線 2（3 個月原價安全線 US${TARGET_2_USD:,.0f}）**\n"
         f"`{bar_t2}`（{gap_t2}）"
     )
+
+    apify_detail_lines = [
+        (
+            f"• **過去 24h**：{apify_report.last_24h.paid_runs} 次外部付費執行｜"
+            f"{apify_report.last_24h.dataset_items:,} 筆輸出｜"
+            f"預估淨收益 **US${apify_report.last_24h.net_usd:,.2f}**"
+        ),
+        (
+            f"• **本月累計**：{apify_report.mtd.paid_runs} 次外部付費執行｜"
+            f"{apify_report.mtd.dataset_items:,} 筆輸出｜"
+            f"預估淨收益 **US${apify_report.mtd.net_usd:,.2f}**"
+        ),
+        (
+            f"• **Store 公開累計**：{apify_report.store_total_users} 位用戶｜"
+            f"{apify_report.store_total_runs} 次總執行"
+            + (f"（另含帳本已入帳 US${ledger_apify_usd:,.2f}）" if ledger_apify_usd > 0 else "")
+        ),
+    ]
+    apify_detail_text = "\n".join(apify_detail_lines)
 
     # Color shifts from slate-blue -> gold -> emerald as milestones are reached
     if total_usd >= TARGET_2_USD:
@@ -162,23 +196,35 @@ def build_discord_payload(
         color = 0x3B82F6  # Blue
 
     fields = [
-        {"name": "💰 總計收益", "value": f"**US${total_usd:,.2f}**", "inline": False},
+        {"name": "💰 總計美金收益", "value": f"**US${total_usd:,.2f}**", "inline": False},
         {"name": "🪙 Superteam USDC（鏈上）", "value": f"US${solana_usdc:,.2f}", "inline": True},
-        {"name": "🕷️ Apify", "value": f"US${apify_usd:,.2f}", "inline": True},
+        {"name": "🧬 2 號 FDA API（Apify）", "value": f"US${apify_total_usd:,.2f}", "inline": True},
         {"name": "🛍️ Whop", "value": f"US${whop_usd:,.2f}", "inline": True},
         {"name": "📦 其他收益", "value": f"US${other_usd:,.2f}", "inline": True},
-        {"name": "🚀 Google AI Ultra 升級進度", "value": progress_text, "inline": False},
+        {
+            "name": f"📈 2 號 FDA API 營運追蹤（{apify_report.actor_slug}）",
+            "value": apify_detail_text,
+            "inline": False,
+        },
+        {
+            "name": "🚀 3 個月 Gemini Ultra 升級進度（US$375～US$750）",
+            "value": progress_text,
+            "inline": False,
+        },
     ]
 
-    if warning:
-        fields.append({"name": "⚠️ 系統提示", "value": warning, "inline": False})
+    active_warnings = [w for w in (warnings or []) if w]
+    if active_warnings:
+        fields.append(
+            {"name": "⚠️ 系統提示", "value": "\n".join(f"• {w}" for w in active_warnings), "inline": False}
+        )
 
     embed = {
         "title": f"📊 Ultra 每日收益早報｜{date_str}",
-        "description": "自動彙整鏈上 USDC 與各平台美金收益，追蹤 Google AI Ultra 升級進度。",
+        "description": "自動彙整 Solana 鏈上 USDC、2 號 FDA API（Apify Store）與各平台美金收益，追蹤 3 個月 Gemini Ultra 升級進度。",
         "color": color,
         "fields": fields,
-        "footer": {"text": f"Ultra 收益戰情室 • 台灣時間 {now_tw.strftime('%Y-%m-%d %H:%M')}"},
+        "footer": {"text": f"0 號收益戰情室 • 台灣時間 {now_tw.strftime('%Y-%m-%d %H:%M')}"},
     }
     return {"embeds": [embed]}
 
@@ -190,7 +236,7 @@ def send_discord_webhook(webhook_url: str, payload: dict[str, Any], timeout: int
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Ultra 每日收益早報")
+    parser = argparse.ArgumentParser(description="Ultra 每日收益早報（0 號戰情室）")
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -208,10 +254,15 @@ def main() -> int:
 
     wallet_address = args.wallet if args.wallet is not None else os.getenv("SOLANA_WALLET_ADDRESS", "")
     webhook_url = os.getenv("DISCORD_REPORT_WEBHOOK", "").strip()
+    apify_token = os.getenv("APIFY_API_TOKEN", "").strip()
+    apify_actor_slug = os.getenv("APIFY_ACTOR_SLUG", DEFAULT_ACTOR_SLUG).strip() or DEFAULT_ACTOR_SLUG
 
-    solana_usdc, warning = fetch_solana_usdc_balance(wallet_address)
+    solana_usdc, sol_warning = fetch_solana_usdc_balance(wallet_address)
+    apify_report = fetch_apify_fda_revenue(api_token=apify_token, actor_slug=apify_actor_slug)
     ledger = load_ledger()
-    payload = build_discord_payload(solana_usdc, ledger, warning=warning)
+
+    warnings = [w for w in (sol_warning, apify_report.warning) if w]
+    payload = build_discord_payload(solana_usdc, ledger, apify_report=apify_report, warnings=warnings)
 
     if args.dry_run:
         print("[DRY-RUN] 每日收益早報預覽：")
