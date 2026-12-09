@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free GMP System Impact (SIA) &amp; Risk Score Calculator for API Glass-Lined Reactors</title>
+  <meta name="description" content="Free interactive ISPE System Impact Assessment (SIA) &amp; (A+B)x(C+D) GMP Qualification Risk Score Calculator for API Glass-Lined Reactors. Determine Direct/Indirect Impact and required URS, DQ, IQ, OQ, RTM validation scope under ICH Q7, GAMP 5, and 21 CFR Part 11." />
+  <meta name="keywords" content="ISPE SIA CCA calculator, GMP validation template, API glass lined reactor IQ OQ, ICH Q7 GAMP 5, 21 CFR Part 11 reactor qualification, component criticality assessment, pharmaceutical equipment validation V-model, glass lined reactor URS DQ IQ OQ" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://shenli0714-ux.github.io/money/" />
+
+  <!-- Open Graph / LinkedIn / Engineering Communities -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free GMP System Impact (SIA) &amp; Risk Score Calculator for API Glass-Lined Reactors" />
+  <meta property="og:description" content="Run an instant ISPE 7-question System Impact Assessment and (A+B)x(C+D) Qualification Risk Score for pharmaceutical glass-lined reactor trains &amp; PLC/SCADA control loops." />
+  <meta property="og:url" content="https://shenli0714-ux.github.io/money/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free GMP System Impact (SIA) &amp; Risk Score Calculator — API Reactors" />
+  <meta name="twitter:description" content="Interactive ISPE Vol. 5 SIA &amp; GAMP 5 Risk Calculator for API Glass-Lined Reactor IQ/OQ Validation." />
+
+  <!-- Structured Data (JSON-LD) for SEO Rich Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Free GMP System Impact (SIA) & Risk Score Calculator for API Glass-Lined Reactors",
+        "url": "https://shenli0714-ux.github.io/money/",
+        "applicationCategory": "EngineeringApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Interactive ISPE Baseline Guide Vol. 5 System Impact Assessment (7 questions) and (A+B)x(C+D) criticality/complexity risk calculator for API glass-lined reactors under ICH Q7, GAMP 5, and FDA 21 CFR Part 11."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is an API glass-lined reactor classified under ISPE System Impact Assessment (SIA)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Under ISPE Baseline Guide Vol. 5 (Commissioning and Qualification), any system answering 'Yes' to any of the six Direct Impact criteria—such as direct API contact inside the glass-lined vessel, nitrogen inerting, or PLC/SCADA temperature control and batch trend archiving—is classified as a Direct Impact system requiring formal GMP qualification (URS, SIA/CCA, DS/FS, DQ, IQ, OQ, and RTM)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the (A + B) × (C + D) GMP Qualification Risk Score work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The score multiplies Quality Risk (A: Quality Impact + B: Detectability, each 0–3) by Technology Risk (C: System Sophistication + D: Maintainability, each 0–3), yielding a range of 0 to 36. A score of 0 requires GEP Commissioning only; 1–3 prescribes Enhanced Commissioning + IQ; 4–6 prescribes DQ + IQ + OQ; and ≥7 prescribes full V-Model lifecycle validation."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="compliance-pills">
+        <span class="pill">ICH Q7 (API GMP)</span>
+        <span class="pill">ISPE C&amp;Q Vol. 5</span>
+        <span class="pill">GAMP 5 (2nd Ed.)</span>
+        <span class="pill">FDA 21 CFR Part 11</span>
+        <span class="pill">EU GMP Annex 11 &amp; 15</span>
+      </div>
+      <h1>Free GMP System Impact (SIA) &amp; Risk Score Calculator for API Glass-Lined Reactors</h1>
+      <p>
+        Determine whether your jacketed reactor train, TCU thermal loop, and PLC/SCADA system is <strong>Direct Impact</strong>,
+        calculate its <strong>(A + B) &times; (C + D)</strong> risk score, and generate an audit-defensible qualification scope in 60 seconds.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Equipment Metadata & Preset Toolbar -->
+    <section class="toolbar" aria-label="System identification and presets">
+      <div class="meta-inputs">
+        <label>
+          System Tag / ID
+          <input type="text" id="meta-tag" value="EQ-RX-001 (6,000L Glass-Lined Reactor)" />
+        </label>
+        <label>
+          Site / Synthesis Area
+          <input type="text" id="meta-area" value="API Synthesis Suite B" />
+        </label>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" id="btn-load-preset">Load 6,000L API Reactor Preset</button>
+        <button type="button" class="btn-secondary" id="btn-reset-zero">Reset All to No / 0</button>
+        <button type="button" class="btn-secondary" id="btn-print">Print / Save PDF Assessment</button>
+      </div>
+    </section>
+
+    <!-- STEP 1: ISPE 7-Question SIA -->
+    <section class="card" aria-labelledby="sia-heading">
+      <div class="section-header">
+        <div>
+          <span class="step-tag">Step 1 of 2 &bull; ISPE Baseline Guide Vol. 5</span>
+          <h2 id="sia-heading">7-Question System Impact Assessment (SIA)</h2>
+          <p>Toggle <strong>YES</strong> or <strong>NO</strong> for each boundary challenge question. Any YES on Q1–Q6 classifies the boundary as Direct Impact.</p>
+        </div>
+      </div>
+      <div id="sia-questions" class="sia-list"></div>
+    </section>
+
+    <!-- STEP 2: (A + B) x (C + D) Risk Score -->
+    <section class="card" aria-labelledby="risk-heading">
+      <div class="section-header">
+        <div>
+          <span class="step-tag">Step 2 of 2 &bull; Quality &times; Technology Matrix</span>
+          <h2 id="risk-heading">(A + B) &times; (C + D) Risk &amp; Qualification Depth Calculator</h2>
+          <p>Score each dimension from <strong>0 (Lowest)</strong> to <strong>3 (Highest)</strong> to justify GEP vs. IQ/OQ vs. Full V-Model lifecycle deliverables.</p>
+        </div>
+      </div>
+      <div id="risk-factors" class="factors-grid"></div>
+    </section>
+
+    <!-- LIVE RESULTS PANEL -->
+    <section class="card results-panel" aria-labelledby="results-heading">
+      <div class="section-header">
+        <div>
+          <span class="step-tag">Live Assessment Output</span>
+          <h2 id="results-heading">Automated GMP Classification &amp; Required Validation Scope</h2>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-box" id="res-sia-box">
+          <div class="result-label">ISPE SIA Classification</div>
+          <div class="result-value" id="res-sia-val">Direct Impact</div>
+          <div class="result-sub" id="res-sia-sub"></div>
+        </div>
+        <div class="result-box" id="res-score-box">
+          <div class="result-label">Risk Score (A + B) &times; (C + D)</div>
+          <div class="result-value" id="res-score-val">20 / 36</div>
+          <div class="result-sub" id="res-score-sub"></div>
+        </div>
+        <div class="result-box" id="res-scope-box">
+          <div class="result-label">Prescribed Qualification Scope</div>
+          <div class="result-value" id="res-scope-val" style="font-size:1.15rem;">Full V-Model</div>
+          <div class="result-sub" id="res-scope-sub"></div>
+        </div>
+      </div>
+
+      <div class="matrix-table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Score Range</th>
+              <th>Risk Tier</th>
+              <th>Required Qualification Deliverables</th>
+              <th>Lifecycle Governance &amp; QA Oversight</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-0">
+              <td>0</td>
+              <td>No / Minimal Risk</td>
+              <td>GEP Commissioning Only (Installation Verification)</td>
+              <td>Standard engineering documentation maintained by Facilities / Engineering.</td>
+            </tr>
+            <tr id="row-1">
+              <td>1 &ndash; 3</td>
+              <td>Low Risk (Minor Impact)</td>
+              <td>Enhanced Commissioning + FAT/SAT + IQ</td>
+              <td>QA-controlled commissioning, instrument calibration, PM, and change control.</td>
+            </tr>
+            <tr id="row-4">
+              <td>4 &ndash; 6</td>
+              <td>Medium Risk (Major Impact)</td>
+              <td>DQ + FAT/SAT + IQ + OQ</td>
+              <td>Full QA-approved validation protocols, formal calibration/PM, and Equipment Change Control.</td>
+            </tr>
+            <tr id="row-7">
+              <td>&ge; 7 (7 &ndash; 36)</td>
+              <td>High Risk (Critical GMP)</td>
+              <td>Full V-Model: URS + SIA/CCA + DS/FS + DQ + IQ + OQ + RTM (+ Campaign PV)</td>
+              <td>Full V-Model traceability, 21 CFR Part 11 audit trail verification, CPP trending &amp; periodic review.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HIGH-CONVERSION CTA BLOCK -->
+    <section class="cta-section" aria-label="Download GMP Reactor Validation Templates">
+      <span class="cta-eyebrow">Skip 120+ Hours of Protocol Authoring</span>
+      <h2>Turn This Assessment Into Audit-Ready Word &amp; Excel Deliverables</h2>
+      <p class="cta-lead" id="cta-dynamic-note">
+        Your assessment prescribes Full V-Model Qualification. Download our field-tested API Glass-Lined Reactor templates aligned with ICH Q7, GAMP 5 (2nd Ed.), FDA 21 CFR Part 11, and EU GMP Annex 11 &amp; 15:
+      </p>
+
+      <div class="cta-cards">
+        <!-- Free Lead Magnet -->
+        <div class="cta-card cta-card-free">
+          <div>
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#93c5fd;">Free Engineering Field Guide (A4 PDF)</div>
+            <div class="price-tag">$0 <span>Free Download</span></div>
+            <h3 style="margin:0 0 10px;font-size:1.15rem;">Free GMP Reactor OQ Quick-Reference Cheat Sheet</h3>
+            <ul class="cta-list">
+              <li>Vessel vacuum (&le; &minus;0.6 barg) &amp; N2/jacket pressure decay (&le; 5% over 20 min) benchmarks</li>
+              <li>ISO 28721 / DIN 28063 high-voltage DC glass-lining spark test (12–20 kV)</li>
+              <li><code>|IT &minus; OT| &le; 80&deg;C</code> thermal shock clamp &amp; multi-utility transition timers</li>
+              <li>21 CFR Part 11 4-tier RBAC, NTP sync (&le; 1.0s) &amp; fail-safe RTD/E-Stop trip points</li>
+            </ul>
+          </div>
+          <a id="cta-free-btn" href="#pending-gumroad-free-oq-cheat-sheet" target="_blank" rel="noopener" class="btn-cta btn-cta-free">
+            Download $0 Free OQ Cheat Sheet &rarr;
+          </a>
+        </div>
+
+        <!-- Complete $99 7-File Suite -->
+        <div class="cta-card cta-card-pro">
+          <div>
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#b45309;">Complete 7-File Editable Pack (.docx + .xlsx)</div>
+            <div class="price-tag"><strong id="std-price-display">$99</strong> <span>Single-Site &bull; Consultant Multi-Client <strong id="cons-price-display">$249</strong></span></div>
+            <h3 style="margin:0 0 10px;font-size:1.15rem;">Complete 7-File API Glass-Lined Reactor V-Model Validation Suite</h3>
+            <ul class="cta-list">
+              <li><strong>00</strong> Quick-Start &amp; V-Model Implementation Guide (.docx)</li>
+              <li><strong>01 URS</strong> with 55 pre-written traceable requirement IDs (.docx)</li>
+              <li><strong>02 Automated SIA, 28-Component CCA &amp; 55-Row RTM Workbook</strong> with KPI Dashboard (.xlsx)</li>
+              <li><strong>03 HSDFS</strong> (Multi-utility thermal logic + 4-tier RBAC matrix) &amp; <strong>04 DQ</strong> Protocol (.docx)</li>
+              <li><strong>05 IQ</strong> (14 installation attachments) &amp; <strong>06 OQ</strong> Field Test Scripts + Reports (.docx)</li>
+            </ul>
+          </div>
+          <a id="cta-pro-btn" href="#pending-gumroad-99-vmodel-suite" target="_blank" rel="noopener" class="btn-cta btn-cta-pro">
+            Get Complete 7-File V-Model Suite ($99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEO Technical Reference & FAQ -->
+    <section class="card" aria-labelledby="faq-heading">
+      <div class="section-header">
+        <div>
+          <span class="step-tag">Technical Reference &bull; ICH Q7 / GAMP 5 / 21 CFR Part 11</span>
+          <h2 id="faq-heading">API Glass-Lined Reactor Qualification Engineering Notes</h2>
+        </div>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>Why are API Glass-Lined Reactors Almost Always "Direct Impact"?</h3>
+          <p>
+            Even in early-stage API synthesis, a jacketed glass-lined reactor contacts intermediates/APIs directly (Q1),
+            relies on nitrogen inerting (Q4), and uses PLC/SCADA loops to control exothermic temperature profiles and archive batch trends (Q5/Q6).
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Critical Component Criticality Assessment (CCA) Scope</h3>
+          <p>
+            While the overall reactor boundary is Direct Impact, a 7-criteria CCA separates <strong>Critical GMP instruments</strong>
+            (e.g., vessel RTD, jacket ΔT clamp, agitation speed, rupture disc, N2 pressure regulator → IQ + Calibration + OQ)
+            from <strong>Non-Critical balance-of-plant items</strong> managed under GEP maintenance.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Multi-Utility Thermal Shock &amp; Data Integrity</h3>
+          <p>
+            Auditors routinely scrutinize OQ challenge scripts for glass-lining thermal shock protection (<code>|IT &minus; OT| &le; 80&deg;C</code>),
+            staged purge delays between Steam, Cooling Water, Chilled Water, and &minus;25&deg;C Brine, plus immutable 21 CFR Part 11 electronic audit trails.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Free GMP System Impact (SIA) &amp; Qualification Risk Calculator for Pharmaceutical &amp; Chemical Engineers &bull;
+      Aligned with ICH Q7, ISPE Baseline Guide Vol. 5 &amp; GAMP 5 (2nd Ed.)
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

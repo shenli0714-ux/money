@@ -19,16 +19,18 @@
 
 ---
 
-## 步驟 2：填入 5 個 GitHub Secrets
+## 步驟 2：填入 GitHub Secrets
 進入 Repo 頁面 → **Settings** → 左側 **Secrets and variables** → **Actions** → 點 **New repository secret**，依序新增以下機密：
 
 | Secret 名稱 | 說明 |
 | --- | --- |
 | `DISCORD_REPORT_WEBHOOK` | `#每日收益早報` 頻道的 Discord Webhook URL |
 | `DISCORD_BOUNTY_WEBHOOK` | `#usdc賞金雷達` 頻道的 Discord Webhook URL |
+| `DISCORD_WEBHOOK_URL` | （選填）`#歐美藥廠買家雷達` 專用 Discord Webhook URL（未設則自動沿用現有 Webhook） |
 | `SOLANA_WALLET_ADDRESS` | 要監控 USDC 餘額的 Solana 錢包公鑰（僅唯讀查詢） |
 | `APIFY_API_TOKEN` | Apify Personal API Token，自動追蹤 2 號 FDA API Store 收益 |
-| `GEMINI_API_KEY` | （選填）Google AI Studio 申請的免費 Gemini API Key，用來產生繁中 3 行賞金摘要 |
+| `GUMROAD_ACCESS_TOKEN` | （選填）Gumroad Access Token，追蹤 GMP 確效套組昨日與本月美金淨收益（未設顯示 `Pending Setup ($0.00)`） |
+| `GEMINI_API_KEY` | （選填）Google AI Studio 免費 Gemini API Key，產生繁中賞金摘要與 7 年 API 工程師英文回帖草稿 |
 
 > **如何取得 Discord Webhook**：頻道右側齒輪（編輯頻道）→ **整合** → **Webhook** → **新 Webhook** → 複製 Webhook 網址。
 

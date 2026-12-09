@@ -2,6 +2,7 @@
 
 Queries read-only Solana mainnet USDC balance, fetches live Apify Store
 revenue metrics for Engine #2 (`oblong_jabuticaba/fda-drug-intelligence-actor`),
+fetches Gumroad Sales API metrics for Engine #4 (GMP Reactor Validation Suite),
 merges with data/ledger.json, calculates 3-month Gemini Ultra upgrade progress
 bars (US$375 ~ US$750), and posts a Discord Embed.
 """
@@ -27,6 +28,10 @@ from apify_revenue import (  # noqa: E402
     DEFAULT_ACTOR_SLUG,
     ApifyRevenueReport,
     fetch_apify_fda_revenue,
+)
+from gumroad_revenue import (  # noqa: E402
+    GumroadRevenueReport,
+    fetch_gumroad_revenue,
 )
 
 SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
@@ -142,6 +147,7 @@ def build_discord_payload(
     solana_usdc: float,
     ledger: dict[str, Any],
     apify_report: ApifyRevenueReport,
+    gumroad_report: GumroadRevenueReport,
     warnings: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build Discord Webhook Embed payload."""
@@ -151,7 +157,9 @@ def build_discord_payload(
 
     apify_live_usd = round(apify_report.all_time_net_usd, 2)
     apify_total_usd = round(ledger_apify_usd + apify_live_usd, 2)
-    total_usd = round(solana_usdc + apify_total_usd + whop_usd + other_usd, 2)
+    gumroad_usd = round(gumroad_report.all_time_net_usd, 2) if gumroad_report.token_configured else 0.0
+
+    total_usd = round(solana_usdc + apify_total_usd + gumroad_usd + whop_usd + other_usd, 2)
 
     now_tw = datetime.now(TAIPEI_TZ)
     date_str = now_tw.strftime("%Y-%m-%d")
@@ -168,24 +176,45 @@ def build_discord_payload(
         f"`{bar_t2}`（{gap_t2}）"
     )
 
-    apify_detail_lines = [
-        (
-            f"• **過去 24h**：{apify_report.last_24h.paid_runs} 次外部付費執行｜"
-            f"{apify_report.last_24h.dataset_items:,} 筆輸出｜"
-            f"預估淨收益 **US${apify_report.last_24h.net_usd:,.2f}**"
-        ),
-        (
-            f"• **本月累計**：{apify_report.mtd.paid_runs} 次外部付費執行｜"
-            f"{apify_report.mtd.dataset_items:,} 筆輸出｜"
-            f"預估淨收益 **US${apify_report.mtd.net_usd:,.2f}**"
-        ),
-        (
-            f"• **Store 公開累計**：{apify_report.store_total_users} 位用戶｜"
-            f"{apify_report.store_total_runs} 次總執行"
-            + (f"（另含帳本已入帳 US${ledger_apify_usd:,.2f}）" if ledger_apify_usd > 0 else "")
-        ),
-    ]
-    apify_detail_text = "\n".join(apify_detail_lines)
+    apify_detail_text = "\n".join(
+        [
+            (
+                f"• **過去 24h**：{apify_report.last_24h.paid_runs} 次外部付費執行｜"
+                f"{apify_report.last_24h.dataset_items:,} 筆輸出｜"
+                f"預估淨收益 **US${apify_report.last_24h.net_usd:,.2f}**"
+            ),
+            (
+                f"• **本月累計**：{apify_report.mtd.paid_runs} 次外部付費執行｜"
+                f"{apify_report.mtd.dataset_items:,} 筆輸出｜"
+                f"預估淨收益 **US${apify_report.mtd.net_usd:,.2f}**"
+            ),
+            (
+                f"• **Store 公開累計**：{apify_report.store_total_users} 位用戶｜"
+                f"{apify_report.store_total_runs} 次總執行"
+                + (f"（另含帳本已入帳 US${ledger_apify_usd:,.2f}）" if ledger_apify_usd > 0 else "")
+            ),
+        ]
+    )
+
+    if gumroad_report.token_configured:
+        gumroad_inline_value = f"US${gumroad_usd:,.2f}"
+        gumroad_detail_text = "\n".join(
+            [
+                (
+                    f"• **昨日戰績**：{gumroad_report.yesterday.paid_sales} 筆付費成交"
+                    f"（+{gumroad_report.yesterday.free_leads} 份免費誘餌下載）｜"
+                    f"淨收益 **US${gumroad_report.yesterday.net_usd:,.2f}**"
+                ),
+                (
+                    f"• **本月累計**：{gumroad_report.mtd.paid_sales} 筆付費成交"
+                    f"（+{gumroad_report.mtd.free_leads} 份免費誘餌下載）｜"
+                    f"淨收益 **US${gumroad_report.mtd.net_usd:,.2f}**"
+                ),
+            ]
+        )
+    else:
+        gumroad_inline_value = "Pending Setup ($0.00)"
+        gumroad_detail_text = "• **狀態**：`Pending Setup ($0.00)`（設定 `GUMROAD_ACCESS_TOKEN` 後自動同步昨日與本月銷量）"
 
     # Color shifts from slate-blue -> gold -> emerald as milestones are reached
     if total_usd >= TARGET_2_USD:
@@ -199,11 +228,17 @@ def build_discord_payload(
         {"name": "💰 總計美金收益", "value": f"**US${total_usd:,.2f}**", "inline": False},
         {"name": "🪙 Superteam USDC（鏈上）", "value": f"US${solana_usdc:,.2f}", "inline": True},
         {"name": "🧬 2 號 FDA API（Apify）", "value": f"US${apify_total_usd:,.2f}", "inline": True},
-        {"name": "🛍️ Whop", "value": f"US${whop_usd:,.2f}", "inline": True},
+        {"name": "🧪 GMP 確效套組（Gumroad）", "value": gumroad_inline_value, "inline": True},
+        {"name": "🛍️ 1 號 Whop 短影音", "value": f"US${whop_usd:,.2f}", "inline": True},
         {"name": "📦 其他收益", "value": f"US${other_usd:,.2f}", "inline": True},
         {
             "name": f"📈 2 號 FDA API 營運追蹤（{apify_report.actor_slug}）",
             "value": apify_detail_text,
+            "inline": False,
+        },
+        {
+            "name": "🏭 API 搪玻璃反應槽 GMP 確效套組（Gumroad Sales）",
+            "value": gumroad_detail_text,
             "inline": False,
         },
         {
@@ -221,7 +256,7 @@ def build_discord_payload(
 
     embed = {
         "title": f"📊 Ultra 每日收益早報｜{date_str}",
-        "description": "自動彙整 Solana 鏈上 USDC、2 號 FDA API（Apify Store）與各平台美金收益，追蹤 3 個月 Gemini Ultra 升級進度。",
+        "description": "自動彙整 Solana 鏈上 USDC、2 號 FDA API（Apify）、GMP 確效套組（Gumroad）與 Whop 美金收益，追蹤 3 個月 Gemini Ultra 升級進度。",
         "color": color,
         "fields": fields,
         "footer": {"text": f"0 號收益戰情室 • 台灣時間 {now_tw.strftime('%Y-%m-%d %H:%M')}"},
@@ -256,13 +291,21 @@ def main() -> int:
     webhook_url = os.getenv("DISCORD_REPORT_WEBHOOK", "").strip()
     apify_token = os.getenv("APIFY_API_TOKEN", "").strip()
     apify_actor_slug = os.getenv("APIFY_ACTOR_SLUG", DEFAULT_ACTOR_SLUG).strip() or DEFAULT_ACTOR_SLUG
+    gumroad_token = os.getenv("GUMROAD_ACCESS_TOKEN", "").strip()
 
     solana_usdc, sol_warning = fetch_solana_usdc_balance(wallet_address)
     apify_report = fetch_apify_fda_revenue(api_token=apify_token, actor_slug=apify_actor_slug)
+    gumroad_report = fetch_gumroad_revenue(access_token=gumroad_token)
     ledger = load_ledger()
 
-    warnings = [w for w in (sol_warning, apify_report.warning) if w]
-    payload = build_discord_payload(solana_usdc, ledger, apify_report=apify_report, warnings=warnings)
+    warnings = [w for w in (sol_warning, apify_report.warning, gumroad_report.warning) if w]
+    payload = build_discord_payload(
+        solana_usdc,
+        ledger,
+        apify_report=apify_report,
+        gumroad_report=gumroad_report,
+        warnings=warnings,
+    )
 
     if args.dry_run:
         print("[DRY-RUN] 每日收益早報預覽：")
