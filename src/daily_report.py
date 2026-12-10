@@ -228,7 +228,7 @@ def build_discord_payload(
         {"name": "💰 總計美金收益", "value": f"**US${total_usd:,.2f}**", "inline": False},
         {"name": "🪙 Superteam USDC（鏈上）", "value": f"US${solana_usdc:,.2f}", "inline": True},
         {"name": "🧬 2 號 FDA API（Apify）", "value": f"US${apify_total_usd:,.2f}", "inline": True},
-        {"name": "🧪 GMP 確效套組（Gumroad）", "value": gumroad_inline_value, "inline": True},
+        {"name": "🛍️ Gumroad 全商店收益", "value": gumroad_inline_value, "inline": True},
         {"name": "🛍️ 1 號 Whop 短影音", "value": f"US${whop_usd:,.2f}", "inline": True},
         {"name": "📦 其他收益", "value": f"US${other_usd:,.2f}", "inline": True},
         {
@@ -237,7 +237,7 @@ def build_discord_payload(
             "inline": False,
         },
         {
-            "name": "🏭 API 搪玻璃反應槽 GMP 確效套組（Gumroad Sales）",
+            "name": "🛍️ Gumroad 全商店收益（GMP 確效套組 + 聖誕毒舌包）",
             "value": gumroad_detail_text,
             "inline": False,
         },

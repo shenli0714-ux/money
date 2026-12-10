@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Corporate Naughty List Generator — Free Office Secret Santa Roaster</title>
+  <meta name="description" content="Free 2026 Corporate Naughty List Verdict Generator! Enter a coworker's name, pick 1–2 classic Zoom, Slack, or breakroom offenses, and download an instant HR-safe roast card for Slack, Teams, or your office Secret Santa &amp; White Elephant party." />
+  <meta name="keywords" content="corporate naughty list generator, funny office secret santa, white elephant party rules, coworker roast card, office christmas party printable, slack holiday meme generator" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://shenli0714-ux.github.io/money/santa-roast/" />
+
+  <!-- Open Graph / Slack / Teams / LinkedIn Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2026 Corporate Naughty List Generator — Free Office Secret Santa Roaster" />
+  <meta property="og:description" content="Indict your favorite coworker for 'Quick Syncs that could've been an email' and drop an official North Pole HR Verdict Card straight into Slack or Teams!" />
+  <meta property="og:url" content="https://shenli0714-ux.github.io/money/santa-roast/" />
+  <meta property="og:image" content="https://shenli0714-ux.github.io/money/santa-roast/og-cover.jpg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026 Corporate Naughty List Generator — Free Office Secret Santa Roaster" />
+  <meta name="twitter:description" content="Create a downloadable North Pole HR Verdict Card for your favorite coworker in 10 seconds (100% free &amp; HR-safe)." />
+  <meta name="twitter:image" content="https://shenli0714-ux.github.io/money/santa-roast/og-cover.jpg" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="edition-badge">2026 Office Holiday Edition &bull; 100% PG-13 HR-Safe</span>
+      <h1>2026 Corporate Naughty List Generator</h1>
+      <p>
+        Free Office Secret Santa Roaster &mdash; enter a coworker&rsquo;s name, check 1&ndash;2 classic Q4 workplace crimes,
+        and download an instant <strong>North Pole HR Verdict Card</strong> to drop into Slack or Microsoft Teams.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="workspace">
+      <!-- Left: Controls -->
+      <section class="panel" aria-label="Customize Coworker Indictment">
+        <h2>
+          <span>1. File Official HR Citation</span>
+          <button type="button" class="btn-random" id="btn-random">Randomize Roast</button>
+        </h2>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="accused-name">Coworker's Name / Slack Handle</label>
+            <input type="text" id="accused-name" value="Brad from Product" maxlength="34" placeholder="e.g. Sarah in Marketing" />
+          </div>
+          <div class="field-group">
+            <label for="witness-name">Issued By / Witness</label>
+            <input type="text" id="witness-name" value="North Pole HR & Slack Patrol" maxlength="36" placeholder="e.g. Product Team" />
+          </div>
+        </div>
+
+        <div class="sins-header">
+          <span>2. Select 1 or 2 Confirmed Workplace Sins</span>
+        </div>
+        <div class="sins-grid" id="sins-grid"></div>
+      </section>
+
+      <!-- Right: Live Verdict Card + Download + $7 Printable Kit CTA -->
+      <section class="panel" aria-label="Live Verdict Card and Printable Kit">
+        <h2><span>3. Instant Slack / Teams Verdict Card</span></h2>
+
+        <div class="canvas-wrap">
+          <canvas id="verdict-canvas" width="1200" height="780"></canvas>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn-action btn-download" id="btn-download">
+            Download Verdict PNG (Slack / Teams)
+          </button>
+          <button type="button" class="btn-action btn-copy" id="btn-copy">
+            Copy Roast Text
+          </button>
+        </div>
+
+        <!-- High-Conversion Gumroad CTA right beneath Verdict Card -->
+        <div class="upsell-card">
+          <span class="upsell-badge">Hosting an In-Person Office Party or Gift Exchange?</span>
+          <h3>Grab the Full 12-Page Printable Office Party &amp; Secret Santa Kit</h3>
+          <ul>
+            <li><strong>30 Cut-Out Roast Gift Tags</strong> (6 per sheet w/ scissor guides &amp; ribbon punch marks)</li>
+            <li><strong>6 Fillable Corporate Naughty List Certificates</strong> (US Letter 8.5&times;11&Prime; gold-seal design)</li>
+            <li><strong>1-Page Official White Elephant &amp; Secret Santa Rules Poster</strong> (3-Steal Freeze Rule + HR Peace Treaty)</li>
+          </ul>
+          <a id="cta-kit-btn" href="https://shenli4.gumroad.com/l/2026-corporate-naughty-list-kit" target="_blank" rel="noopener" class="btn-gumroad">
+            Get the Complete 12-Page Printable Office Party Kit ($7) &rarr;
+          </a>
+          <div class="sub-note" id="cta-price-note">
+            Instant US Letter PDF Download &bull; Personal Party Pack $7 &bull; Whole Office Unlimited $15
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      2026 Corporate Naughty List Generator &bull; Built for Slack, Microsoft Teams, Secret Santa &amp; White Elephant Office Parties
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

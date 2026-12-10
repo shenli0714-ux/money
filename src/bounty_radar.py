@@ -31,7 +31,7 @@ SEEN_PATH = PROJECT_ROOT / "data" / "seen_bounties.json"
 SUPERTEAM_LISTINGS_URL = "https://earn.superteam.fun/api/listings/"
 SUPERTEAM_AGENT_URL = "https://earn.superteam.fun/api/agents/listings/live"
 SUPERTEAM_DETAIL_URL = "https://earn.superteam.fun/api/listings/details/{slug}"
-SUPERTEAM_MIN_USD = 250.0
+SUPERTEAM_MIN_USD = 150.0
 SUPERTEAM_USD_TOKENS = {"USDC", "USD", "USDG", "USDT", "PYUSD"}
 
 ALGORA_TRPC_URL = "https://algora.io/api/trpc/bounty.list"
@@ -53,6 +53,7 @@ class Bounty:
     description: str
     agent_access: str | None = None
     sponsor: str | None = None
+    submissions: int | None = None
 
     @property
     def display_title(self) -> str:
@@ -179,6 +180,7 @@ def fetch_superteam_bounties(timeout: int = 15) -> list[Bounty]:
         )
         sponsor = (item.get("sponsor") or {}).get("name")
         agent_access = item.get("agentAccess")
+        sub_cnt = (item.get("_count") or {}).get("Submission")
 
         bounties.append(
             Bounty(
@@ -192,6 +194,7 @@ def fetch_superteam_bounties(timeout: int = 15) -> list[Bounty]:
                 description=strip_html(item.get("description") or ""),
                 agent_access=str(agent_access).upper() if agent_access else None,
                 sponsor=str(sponsor) if sponsor else None,
+                submissions=int(sub_cnt) if isinstance(sub_cnt, int) else None,
             )
         )
 
@@ -284,7 +287,7 @@ def fetch_algora_bounties(timeout: int = 15) -> list[Bounty]:
             resp = requests.get(
                 GITHUB_SEARCH_URL,
                 params={
-                    "q": 'is:issue is:open "algora.io" "bounty"',
+                    "q": 'is:issue is:open "algora.io" "bounty" -user:zhangjiayang6835-cyber -user:IES-BoilerRoom -user:SecureBananaLabs -user:UnsafeLabs -user:limitlessprojects',
                     "sort": "updated",
                     "order": "desc",
                     "per_page": 20,
@@ -407,6 +410,8 @@ def build_bounty_embed(bounty: Bounty, summary: str) -> dict[str, Any]:
 
     if bounty.sponsor:
         fields.insert(1, {"name": "🏢 發佈方", "value": bounty.sponsor, "inline": True})
+    if bounty.submissions is not None:
+        fields.insert(3, {"name": "📊 目前提交數", "value": f"{bounty.submissions} 件", "inline": True})
 
     now_tw = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d %H:%M")
     return {

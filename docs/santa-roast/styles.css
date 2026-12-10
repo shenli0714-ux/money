@@ -1,0 +1,336 @@
+:root {
+  --crimson: #7B1113;
+  --crimson-dark: #4E090B;
+  --forest: #0F3D2E;
+  --forest-dark: #08261C;
+  --gold: #D4AF37;
+  --gold-light: #F3DF9B;
+  --ivory: #FCF9F2;
+  --ivory-border: #E2D5B7;
+  --ink: #1E242B;
+  --muted: #5C6470;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at top, #154d3b 0%, var(--forest-dark) 75%);
+  color: var(--ivory);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson) 55%, var(--forest) 100%);
+  border-bottom: 3px solid var(--gold);
+  padding: 38px 0 32px;
+  text-align: center;
+  position: relative;
+}
+
+.edition-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: rgba(15, 61, 46, 0.85);
+  color: var(--gold-light);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  color: var(--ivory);
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  line-height: 1.18;
+}
+
+.hero p {
+  margin: 0 auto;
+  max-width: 690px;
+  color: #f1e7d0;
+  font-size: 1.02rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 24px;
+  margin: 28px 0;
+  align-items: start;
+}
+
+.panel {
+  background: rgba(11, 36, 27, 0.92);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+}
+
+.panel h2 {
+  margin: 0 0 14px;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--gold-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+
+.field-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  background: rgba(252, 249, 242, 0.96);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sins-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.sins-header span {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-light);
+}
+
+.btn-random {
+  background: transparent;
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-random:hover {
+  background: rgba(212, 175, 55, 0.18);
+}
+
+.sins-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sin-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.sin-option:hover {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.11);
+}
+
+.sin-option.checked {
+  background: rgba(123, 17, 19, 0.78);
+  border-color: var(--gold);
+}
+
+.sin-option input {
+  margin-top: 3px;
+  accent-color: var(--gold);
+  transform: scale(1.15);
+}
+
+.sin-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+}
+
+.sin-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Canvas Verdict Preview */
+.canvas-wrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--gold);
+  background: var(--ivory);
+}
+
+#verdict-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.action-bar {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn-action {
+  border: none;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.btn-action:hover {
+  transform: translateY(-1px);
+}
+
+.btn-download {
+  background: var(--gold);
+  color: #1b1302;
+}
+
+.btn-copy {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ivory);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+}
+
+/* High-Conversion CTA Banner right under card */
+.upsell-card {
+  margin-top: 18px;
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+}
+
+.upsell-badge {
+  display: inline-block;
+  background: var(--forest);
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.upsell-card h3 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 1.22rem;
+  color: #ffffff;
+}
+
+.upsell-card ul {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  font-size: 0.9rem;
+  color: #f6ebd4;
+}
+
+.upsell-card li {
+  margin-bottom: 4px;
+}
+
+.btn-gumroad {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  background: linear-gradient(180deg, #f6d565 0%, var(--gold) 100%);
+  color: #231700;
+  font-weight: 900;
+  font-size: 1rem;
+  padding: 14px 18px;
+  border-radius: 9px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease;
+}
+
+.btn-gumroad:hover {
+  transform: translateY(-1px);
+}
+
+.sub-note {
+  text-align: center;
+  font-size: 12px;
+  color: #e6d7b8;
+  margin-top: 8px;
+}
+
+footer {
+  text-align: center;
+  padding: 22px 0 38px;
+  font-size: 12.5px;
+  color: rgba(252, 249, 242, 0.65);
+}
+
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .field-row, .action-bar {
+    grid-template-columns: 1fr;
+  }
+}
