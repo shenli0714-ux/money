@@ -63,7 +63,602 @@
   }
   </script>
 
-  <link rel="stylesheet" href="./styles.css" />
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-alt: #f8fafd;
+  --navy-900: #0b1d35;
+  --navy-800: #132c4e;
+  --navy-700: #1d3f6e;
+  --border: #d8e1ee;
+  --text: #162336;
+  --muted: #55667d;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --amber-border: #fcd34d;
+  --crimson: #b91c1c;
+  --crimson-bg: #fef2f2;
+  --crimson-border: #fca5a5;
+  --emerald: #047857;
+  --emerald-bg: #ecfdf5;
+  --emerald-border: #6ee7b7;
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --blue-border: #93c5fd;
+  --shadow: 0 10px 28px rgba(11, 29, 53, 0.07);
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header */
+.hero {
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 60%, var(--navy-700) 100%);
+  color: #ffffff;
+  padding: 44px 0 38px;
+  border-bottom: 4px solid #f59e0b;
+}
+
+.compliance-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pill {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 820px;
+  color: #cbd5e1;
+  font-size: 1.02rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+}
+
+.meta-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.meta-inputs label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-inputs input {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--text);
+  min-width: 170px;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--navy-800);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: #e9eff8;
+  border-color: #b7c7de;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.step-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy-700);
+  background: #e6eef9;
+  padding: 4px 9px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--navy-900);
+}
+
+.section-header p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* SIA Question List */
+.sia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sia-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.sia-row.active-yes {
+  border-color: #93c5fd;
+  background: #f5f9ff;
+}
+
+.sia-row.disabled-q7 {
+  opacity: 0.62;
+}
+
+.q-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--navy-800);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.q-body .q-text {
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.q-body .q-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.toggle-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s ease;
+}
+
+.toggle-btn.selected-yes {
+  background: var(--navy-800);
+  color: #ffffff;
+}
+
+.toggle-btn.selected-no {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* Risk Factor Grid */
+.factors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.factor-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.factor-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.factor-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f59e0b;
+  color: var(--navy-900);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.factor-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--navy-900);
+}
+
+.factor-select {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 8px;
+}
+
+.factor-rationale {
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+/* Results Summary Banner */
+.results-panel {
+  border: 2px solid var(--navy-800);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.result-box {
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
+.result-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.result-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.result-sub {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.badge-direct, .badge-critical {
+  background: var(--crimson-bg);
+  border-color: var(--crimson-border);
+}
+.badge-direct .result-value, .badge-critical .result-value {
+  color: var(--crimson);
+}
+
+.badge-indirect, .badge-major {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+}
+.badge-indirect .result-value, .badge-major .result-value {
+  color: var(--amber);
+}
+
+.badge-minor {
+  background: var(--blue-bg);
+  border-color: var(--blue-border);
+}
+.badge-minor .result-value {
+  color: var(--blue);
+}
+
+.badge-none {
+  background: var(--emerald-bg);
+  border-color: var(--emerald-border);
+}
+.badge-none .result-value {
+  color: var(--emerald);
+}
+
+/* Decision Matrix Table */
+.matrix-table-wrap {
+  overflow-x: auto;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.matrix-table th,
+.matrix-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.matrix-table th {
+  background: var(--navy-900);
+  color: #fff;
+  font-weight: 700;
+}
+
+.matrix-table tr.selected-row {
+  background: #fef3c7;
+  font-weight: 700;
+}
+
+/* High-Conversion CTA Block */
+.cta-section {
+  background: linear-gradient(135deg, #0b1d35 0%, #16335b 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 28px;
+  box-shadow: 0 16px 36px rgba(11, 29, 53, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.cta-eyebrow {
+  display: inline-block;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.cta-section h2 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.cta-section .cta-lead {
+  margin: 0 0 22px;
+  color: #cbd5e1;
+  font-size: 0.98rem;
+}
+
+.cta-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.cta-card {
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cta-card-free {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cta-card-pro {
+  background: #ffffff;
+  color: var(--navy-900);
+  border: 2px solid #f59e0b;
+}
+
+.price-tag {
+  font-size: 1.7rem;
+  font-weight: 900;
+  margin: 4px 0 8px;
+}
+
+.price-tag span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.cta-list {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.cta-list li {
+  margin-bottom: 6px;
+}
+
+.btn-cta {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  padding: 13px 18px;
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-cta:hover {
+  transform: translateY(-1px);
+}
+
+.btn-cta-free {
+  background: #f8fafc;
+  color: var(--navy-900);
+}
+
+.btn-cta-pro {
+  background: #f59e0b;
+  color: #0b1d35;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+}
+
+/* FAQ / SEO Footer */
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.faq-item h3 {
+  font-size: 1rem;
+  color: var(--navy-900);
+  margin: 0 0 6px;
+}
+
+.faq-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  padding: 26px 0 40px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+@media print {
+  .cta-section, .toolbar-actions {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .card {
+    box-shadow: none;
+    page-break-inside: avoid;
+  }
+}
+
+@media (max-width: 640px) {
+  .sia-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+#consistency-warning{display:none;background:#fef3c7;border:2px solid #d97706;color:#92400e;padding:14px 16px;border-radius:10px;font-weight:600;margin:16px 0;}
+.results-cta{margin-top:16px;text-align:center;}
+.assumptions{font-size:.85rem;color:#475569;margin-top:12px;}
+</style>
 </head>
 <body>
   <header class="hero">
@@ -154,6 +749,9 @@
         </div>
       </div>
 
+      <div id="consistency-warning" role="alert"></div>
+      <div class="results-cta"><a href="https://shenli4.gumroad.com/l/free-gmp-reactor-oq-cheat-sheet" target="_blank" rel="noopener" class="btn-cta btn-cta-free">Download the Free GMP Reactor OQ Cheat Sheet ($0) &rarr;</a></div>
+      <p class="assumptions">Assumptions &amp; limits: SIA follows ISPE Baseline Guide Vol. 5 (any Yes on Q1–Q6 = Direct Impact). The (A+B)&times;(C+D) score is a custom screening heuristic, not an ISPE/GAMP-prescribed formula; tier cut-offs (0 / 1–3 / 4–6 / &ge;7) are site-adjustable assumptions. Contradictory Step 1 vs Step 2 inputs return &ldquo;Manual Review Required&rdquo; instead of a definitive scope. Final scope requires site QA/validation approval.</p>
       <div class="matrix-table-wrap">
         <table class="matrix-table">
           <thead>
@@ -284,6 +882,311 @@
     </div>
   </footer>
 
-  <script src="./app.js"></script>
+  <script>
+/* Interactive ISPE 7-Question SIA & (A+B)*(C+D) Risk Calculator */
+
+const SIA_QUESTIONS = [
+  {
+    id: 1,
+    question: "Does the system have direct contact with the API/product or a product-contact surface (e.g., glass-lined vessel interior, dip pipes, PTFE flush bottom valve)?",
+    rule: "Q1–Q6 = Yes → Direct Impact",
+    rationale: "API synthesis reaction occurs directly inside the DIN 28063 / ISO 28721 glass-lined vessel.",
+    presetYes: true
+  },
+  {
+    id: 2,
+    question: "Does the system provide an excipient, or produce/deliver a raw material, ingredient, or process solvent directly into the product?",
+    rule: "Q1–Q6 = Yes → Direct Impact",
+    rationale: "Overhead charge vessels and process manifolds feed starting materials and solvents directly into the reactor.",
+    presetYes: true
+  },
+  {
+    id: 3,
+    question: "Is the system used directly in cleaning, sanitizing, or sterilizing product-contact equipment (e.g., dedicated CIP skid or clean steam generator)?",
+    rule: "Q1–Q6 = Yes → Direct Impact",
+    rationale: "Typically cleaned via solvent reflux/boil-out or external CIP skid rather than acting as a CIP utility generator.",
+    presetYes: false
+  },
+  {
+    id: 4,
+    question: "Does the system preserve critical product status (e.g., nitrogen blanketing/inerting for air- or moisture-sensitive API intermediates)?",
+    rule: "Q1–Q6 = Yes → Direct Impact",
+    rationale: "N2 blanketing and micro-pressure regulation prevent oxidation and solvent vapor ignition.",
+    presetYes: true
+  },
+  {
+    id: 5,
+    question: "Does the system produce electronic or hardcopy data used to accept or reject product (e.g., CPP temperature/agitation batch trends, alarms, 21 CFR Part 11 audit trails)?",
+    rule: "Q1–Q6 = Yes → Direct Impact",
+    rationale: "SCADA/HMI archives Critical Process Parameter (CPP) trends and alarms reviewed by QA for batch release.",
+    presetYes: true
+  },
+  {
+    id: 6,
+    question: "Is the system (or does it contain) a computerized process control system (PLC/SCADA) affecting product quality without independent verification?",
+    rule: "Q1–Q6 = Yes → Direct Impact",
+    rationale: "Automated PLC controls multi-utility jacket switching (Steam/CW/CHW/Brine), |IT − OT| ≤ 80°C thermal shock clamps, and VFD agitation.",
+    presetYes: true
+  },
+  {
+    id: 7,
+    question: "If Q1–Q6 are ALL 'No': Does the system support a Direct Impact system without directly impacting product quality (e.g., non-contact plant chilled water header)?",
+    rule: "Q1–Q6 = No & Q7 = Yes → Indirect Impact",
+    rationale: "Evaluated only when all six Direct Impact criteria above are answered 'No'.",
+    presetYes: false
+  }
+];
+
+const RISK_FACTORS = [
+  {
+    key: "A",
+    title: "Quality Impact",
+    preset: 3,
+    rationale: "Direct API contact; thermal runaway or glass-lining enamel spalling directly compromises API purity & batch safety.",
+    options: [
+      { score: 0, label: "0 — No cGMP impact" },
+      { score: 1, label: "1 — Indirect / minimal cGMP effect" },
+      { score: 2, label: "2 — Directly supports cGMP; failure affects yield/quality" },
+      { score: 3, label: "3 — Direct API contact / essential cGMP step; batch loss or audit risk" }
+    ]
+  },
+  {
+    key: "B",
+    title: "Quality Risk Management (Detectability)",
+    preset: 2,
+    rationale: "PLC/SCADA alarms, dual RTDs, and ΔT interlocks detect thermal excursions prior to catastrophic loss.",
+    options: [
+      { score: 0, label: "0 — No risk control needed" },
+      { score: 1, label: "1 — Failure detected immediately before any GMP impact" },
+      { score: 2, label: "2 — Automated alarms / SOPs detect excursion prior to major loss" },
+      { score: 3, label: "3 — Failure could go undetected & propagate to downstream batches" }
+    ]
+  },
+  {
+    key: "C",
+    title: "Technology Risk (System Sophistication)",
+    preset: 2,
+    rationale: "Multi-utility staged thermal control loop (Steam / CW / CHW / −25°C Brine) with PLC/SCADA & VFD interlocks.",
+    options: [
+      { score: 0, label: "0 — Very simple static equipment; minimal failure chance" },
+      { score: 1, label: "1 — Standard rugged technology; low failure rate" },
+      { score: 2, label: "2 — Moderately complex automated controls / multi-utility loop" },
+      { score: 3, label: "3 — Novel / highly complex custom PLC sequences & tight tolerances" }
+    ]
+  },
+  {
+    key: "D",
+    title: "Technology Risk Mgmt (Maintainability)",
+    preset: 2,
+    rationale: "Requires trained API technicians and specialized spares (glass-lined parts, PTFE flush valves, double mechanical seals).",
+    options: [
+      { score: 0, label: "0 — Easily repairable with zero GMP impact" },
+      { score: 1, label: "1 — Minimal training; standard off-the-shelf spares" },
+      { score: 2, label: "2 — Trained technicians required; specialized spares stocked" },
+      { score: 3, label: "3 — Highly specialized OEM support; long-lead custom vessel/seal parts" }
+    ]
+  }
+];
+
+const state = {
+  sia: {},
+  factors: {}
+};
+
+function loadPreset(useReactorPreset = true) {
+  SIA_QUESTIONS.forEach((q) => {
+    state.sia[q.id] = useReactorPreset ? q.presetYes : false;
+  });
+  RISK_FACTORS.forEach((f) => {
+    state.factors[f.key] = useReactorPreset ? f.preset : 0;
+  });
+  renderSiaQuestions();
+  renderRiskFactors();
+  updateResults();
+}
+
+function renderSiaQuestions() {
+  const container = document.getElementById("sia-questions");
+  const anyDirectYes = [1, 2, 3, 4, 5, 6].some((id) => state.sia[id] === true);
+
+  container.innerHTML = SIA_QUESTIONS.map((q) => {
+    const isYes = state.sia[q.id] === true;
+    const isQ7Muted = q.id === 7 && anyDirectYes;
+    return `
+      <div class="sia-row ${isYes ? "active-yes" : ""} ${isQ7Muted ? "disabled-q7" : ""}">
+        <div class="q-num">Q${q.id}</div>
+        <div class="q-body">
+          <div class="q-text">${q.question}</div>
+          <div class="q-note"><strong>Rule:</strong> ${q.rule} &bull; <em>Example:</em> ${q.rationale}</div>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Question ${q.id}">
+          <button type="button" class="toggle-btn ${isYes ? "selected-yes" : ""}" data-qid="${q.id}" data-val="yes">YES</button>
+          <button type="button" class="toggle-btn ${!isYes ? "selected-no" : ""}" data-qid="${q.id}" data-val="no">NO</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".toggle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const qid = Number(btn.getAttribute("data-qid"));
+      const val = btn.getAttribute("data-val") === "yes";
+      state.sia[qid] = val;
+      renderSiaQuestions();
+      updateResults();
+    });
+  });
+}
+
+function renderRiskFactors() {
+  const container = document.getElementById("risk-factors");
+  container.innerHTML = RISK_FACTORS.map((f) => {
+    const selected = state.factors[f.key];
+    const optsHtml = f.options
+      .map(
+        (o) =>
+          `<option value="${o.score}" ${o.score === selected ? "selected" : ""}>${o.label}</option>`
+      )
+      .join("");
+    return `
+      <div class="factor-card">
+        <div>
+          <div class="factor-head">
+            <div class="factor-letter">${f.key}</div>
+            <div class="factor-title">${f.title}</div>
+          </div>
+          <select class="factor-select" data-factor="${f.key}" aria-label="Factor ${f.key} ${f.title}">
+            ${optsHtml}
+          </select>
+        </div>
+        <div class="factor-rationale">${f.rationale}</div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".factor-select").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const key = sel.getAttribute("data-factor");
+      state.factors[key] = Number(sel.value);
+      updateResults();
+    });
+  });
+}
+
+
+// Pure assessment logic (also used by tests). Returns classification + consistency check.
+function assess(sia, factors) {
+  const directTriggers = [1,2,3,4,5,6].filter(id => sia[id] === true);
+  let siaClass = "No Impact";
+  if (directTriggers.length > 0) siaClass = "Direct Impact";
+  else if (sia[7] === true) siaClass = "Indirect Impact";
+  const A=factors.A||0, B=factors.B||0, C=factors.C||0, D=factors.D||0;
+  const score=(A+B)*(C+D);
+  const reasons=[];
+  if (siaClass==="Direct Impact" && score===0)
+    reasons.push("Direct Impact (Q"+directTriggers.join(", Q")+" = Yes) cannot have a 0/36 risk score / GEP-only scope.");
+  else if (siaClass==="Direct Impact" && score<4)
+    reasons.push("Direct Impact requires at least DQ + IQ + OQ; a score of "+score+" (IQ-only tier) understates the scope.");
+  if (siaClass==="Direct Impact" && A===0)
+    reasons.push("Factor A (Quality Impact) = 0 contradicts a Direct Impact classification.");
+  if (siaClass==="No Impact" && (score>=4 || A>=2))
+    reasons.push("No Impact classification contradicts a risk score of "+score+" / Quality Impact A="+A+".");
+  if (siaClass==="Indirect Impact" && score>=7)
+    reasons.push("Indirect Impact with a high risk score ("+score+") needs QA confirmation of the boundary.");
+  if (score===0 && (A+B+C+D)>0 && siaClass!=="Direct Impact")
+    reasons.push("Score is 0 only because one side of (A+B) x (C+D) is zero, masking non-zero factors.");
+  const manualReview = reasons.length>0;
+  let riskTier, qualScope, activeMatrixRow;
+  if (score>=7){riskTier="High Risk (Critical GMP System)";qualScope="Full V-Model: URS + SIA/CCA + DS/FS + DQ + IQ + OQ (+ PV)";activeMatrixRow="row-7";}
+  else if (score>=4){riskTier="Medium Risk (Major Impact)";qualScope="DQ + FAT/SAT + IQ + OQ";activeMatrixRow="row-4";}
+  else if (score>=1){riskTier="Low Risk (Minor Impact)";qualScope="Enhanced Commissioning + FAT/SAT + IQ";activeMatrixRow="row-1";}
+  else {riskTier="No / Minimal Risk";qualScope="GEP Commissioning Only";activeMatrixRow="row-0";}
+  if (manualReview){ qualScope="⚠ Manual Review Required — No Definitive Scope"; activeMatrixRow=null; }
+  return {directTriggers,siaClass,A,B,C,D,score,riskTier,qualScope,activeMatrixRow,manualReview,reasons};
+}
+
+function updateResults() {
+  const r = assess(state.sia, state.factors);
+  const siaBadge = r.siaClass==="Direct Impact"?"badge-direct":r.siaClass==="Indirect Impact"?"badge-indirect":"badge-none";
+  const siaRuleText = r.directTriggers.length>0
+    ? `Triggered by ${r.directTriggers.map(n=>"Q"+n).join(", ")} → Full GMP Qualification Required (URS, SIA/CCA, DS/FS, DQ, IQ, OQ).`
+    : r.siaClass==="Indirect Impact"
+    ? "Q1–Q6 = 'No' & Q7 = 'Yes' → GEP Commissioning / Enhanced Commissioning Required."
+    : "Q1–Q7 all 'No' → Standard GEP Installation & Maintenance Only.";
+  const scoreBadge = r.manualReview?"badge-major":r.score>=7?"badge-critical":r.score>=4?"badge-major":r.score>=1?"badge-minor":"badge-none";
+
+  const siaBox=document.getElementById("res-sia-box");
+  siaBox.className=`result-box ${siaBadge}`;
+  document.getElementById("res-sia-val").textContent=r.siaClass;
+  document.getElementById("res-sia-sub").textContent=siaRuleText;
+
+  const scoreBox=document.getElementById("res-score-box");
+  scoreBox.className=`result-box ${scoreBadge}`;
+  document.getElementById("res-score-val").textContent=`${r.score} / 36`;
+  document.getElementById("res-score-sub").textContent=`Formula: (${r.A} + ${r.B}) × (${r.C} + ${r.D}) = ${r.A+r.B} × ${r.C+r.D} = ${r.score} — ${r.riskTier}`;
+
+  const scopeBox=document.getElementById("res-scope-box");
+  scopeBox.className=`result-box ${scoreBadge}`;
+  document.getElementById("res-scope-val").textContent=r.qualScope;
+  document.getElementById("res-scope-sub").textContent = r.manualReview
+    ? "Inconsistent inputs: "+r.reasons.join(" ")+" Re-check Step 1 vs Step 2, or have QA/validation review the boundary before fixing scope. This tool does not prescribe a definitive scope for contradictory inputs."
+    : (r.siaClass==="Direct Impact"||r.score>=7)
+    ? "Audit expectation: End-to-end Requirements Traceability Matrix (RTM) + 21 CFR Part 11 data integrity verification."
+    : "Maintain engineering commissioning records under site Good Engineering Practice (GEP) & change control.";
+
+  ["row-0","row-1","row-4","row-7"].forEach(rid=>{
+    const row=document.getElementById(rid);
+    if(row) row.classList.toggle("selected-row", rid===r.activeMatrixRow);
+  });
+
+  const warn=document.getElementById("consistency-warning");
+  if(warn){ warn.style.display=r.manualReview?"block":"none";
+    warn.textContent=r.manualReview?("⚠ Manual review required — "+r.reasons.join(" ")):""; }
+
+  const ctaDynamic=document.getElementById("cta-dynamic-note");
+  if(ctaDynamic){
+    ctaDynamic.textContent = r.manualReview
+      ? `Your inputs are inconsistent (${r.siaClass}, Score ${r.score}/36), so no definitive scope is prescribed. Start with the free OQ cheat sheet below while QA reviews the boundary:`
+      : `Your assessment (${r.siaClass}, Score ${r.score}/36) prescribes "${r.qualScope}". Don't draft 150+ pages of protocols from scratch:`;
+  }
+}
+
+async function loadCtaConfig() {
+  try {
+    const resp = await fetch("./config.json", { cache: "no-store" });
+    if (!resp.ok) return;
+    const cfg = await resp.json();
+
+    const freeBtn = document.getElementById("cta-free-btn");
+    const proBtn = document.getElementById("cta-pro-btn");
+    if (freeBtn && cfg.freeCheatSheetUrl) {
+      freeBtn.href = cfg.freeCheatSheetUrl;
+    }
+    if (proBtn && cfg.fullSuiteUrl) {
+      proBtn.href = cfg.fullSuiteUrl;
+    }
+    if (cfg.standardPriceUsd) {
+      const stdPriceEl = document.getElementById("std-price-display");
+      if (stdPriceEl) stdPriceEl.textContent = `$${cfg.standardPriceUsd}`;
+    }
+    if (cfg.consultantPriceUsd) {
+      const consPriceEl = document.getElementById("cons-price-display");
+      if (consPriceEl) consPriceEl.textContent = `$${cfg.consultantPriceUsd}`;
+    }
+  } catch (err) {
+    console.warn("Could not load config.json:", err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadPreset(true);
+  loadCtaConfig();
+
+  document.getElementById("btn-load-preset").addEventListener("click", () => loadPreset(true));
+  document.getElementById("btn-reset-zero").addEventListener("click", () => loadPreset(false));
+  document.getElementById("btn-print").addEventListener("click", () => window.print());
+});
+
+</script>
 </body>
 </html>
