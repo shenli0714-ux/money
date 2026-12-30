@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equipment RFQ Red-Flag Selector</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3ZWC44HBDY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-3ZWC44HBDY',{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});</script>
+<meta name="description" content="See which questions your bidders still need to answer. Zero calculations, categorical inputs only.">
+<style>body{font-family:system-ui,sans-serif;max-width:940px;margin:auto;padding:20px;line-height:1.55;color:#14202b}h1{font-size:28px}.card{border:1px solid #ccd6df;border-radius:12px;padding:16px;margin:14px 0}label{display:inline-block;margin:4px 14px 4px 0}button,.btn{background:#0b5cad;color:#fff;border:0;border-radius:8px;padding:11px 16px;text-decoration:none;display:inline-block;margin:6px 6px 6px 0;cursor:pointer}.ghost{background:#eef3f8;color:#0b5cad}.flag{border-left:4px solid #c0392b;padding-left:10px}.ehs{background:#fff3cd;border:2px solid #b7791f;border-radius:8px;padding:12px;margin:10px 0}.small{font-size:13px;color:#556}textarea{width:100%;min-height:120px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd6df;padding:6px;text-align:left;font-size:14px}@media print{button,form{display:none}}</style></head><body>
+<p class="small">API Pharma, CDMO &amp; Specialty Chemical Equipment Guidance · Independent, No Agency Claims</p>
+<h1>Equipment RFQ Red-Flag Selector</h1>
+<p><i>See which questions your bidders still need to answer.</i></p>
+<p>API = active pharmaceutical ingredient. Field-tested selection logic from 7+ years in API plant operations (glass-lined steel, 316L stainless steel, borosilicate glass 3.3, PFA-lined, PTFE-lined, Alloy C-22/C-276 &amp; non-sterile / Grade D setups).</p>
+<p><b>Zero calculations:</b> categorical inputs only, no sizing, no formulas. This tool generates evidence questions; it makes no compatibility, safety, or compliance conclusion. Final sizing and guarantees must be issued by the quoting manufacturer. If installed equipment is already damaged or leaking, route to EHS / integrity assessment first.</p>
+<form id="f"></form>
+<button id="go" type="button">Generate Red-Flag &amp; RFQ Checklist</button>
+<section id="out" aria-live="polite"></section>
+<div class="card"><h2>Next step</h2>
+<a class="btn" id="li" target="_blank" rel="noopener" href="https://www.linkedin.com/in/han-shen-08380a458/">View LinkedIn profile</a>
+<button class="ghost" id="ice" type="button">Copy icebreaker (no process details)</button>
+<textarea id="icebreaker-fallback" readonly aria-label="LinkedIn icebreaker copy fallback text">Hi Han, I used your Equipment RFQ Red-Flag Selector and would value a vendor-neutral URS/P&amp;ID red-flag review before we issue our RFQ. Advisory is By Inquiry — could we discuss scope?</textarea>
+<p class="small">Consulting is By Inquiry only, no public pricing. Gumroad sells digital templates only; a template link appears in results only when strictly applicable. Nothing you select is stored or sent anywhere by this page.</p></div>
+<p class="small">Non-sterile API synthesis, Grade D &amp; specialty chemical setups are in scope. Site QA/QP and EHS review remain yours.</p>
+<script>
+"use strict";
+const MATERIALS=["M01","M02","M03","M04_PFA","M04_PTFE","M04_unspecified","M05_C22","M05_C276","M05_unspecified","other"];
+const MATERIAL_LABELS={M01:"M01 — Glass-lined steel",M02:"M02 — 316L stainless steel (UNS S31603)",M03:"M03 — Borosilicate glass 3.3",M04:"M04 — PFA/PTFE-lined",M04_PFA:"M04_PFA — PFA-lined",M04_PTFE:"M04_PTFE — PTFE-lined",M04_unspecified:"M04_unspecified — Fluoropolymer-lined (PFA/PTFE unspecified)",M05:"M05 — Alloy C-22 (UNS N06022) / Alloy C-276 (UNS N10276)",M05_C22:"M05_C22 — Alloy C-22 (UNS N06022)",M05_C276:"M05_C276 — Alloy C-276 (UNS N10276)",M05_unspecified:"M05_unspecified — Alloy C-22/C-276 unspecified (UNS N06022/N10276)",other:"other — Other material path"};
+const materialLabel=m=>MATERIAL_LABELS[m]||m;
+const CHEM=["water_mild","solvent","strong_acid","strong_alkali","hcl","chloride","oxidizing_halogen","hf","fluoride_unresolved","phosphoric_acid","oxidizing_acid","reducing_acid","acid_alkali_cycle","redox_cycle","mixed_defined","passivation","solids","other","unknown"];
+const TEMP=["ambient","heated","hot","chilled","deep_cold","shock","cycling","unknown"];
+const RULE_ITEMS={RF01:["RFQ01","RFQ06","RFQ08"],RF02:["RFQ01","RFQ06"],RF03:["RFQ01","RFQ02","RFQ06"],RF04:["RFQ01","RFQ06","RFQ09"],RF05:["RFQ01","RFQ02","RFQ05"],RF06:["RFQ02","RFQ07"],RF07:["RFQ03","RFQ07"],RF08:["RFQ03","RFQ10"],RF09:["RFQ11","RFQ13"],RF10:["RFQ04","RFQ05"],RF11:["RFQ06","RFQ11"],RF12:["RFQ03","RFQ06","RFQ12","RFQ13","RFQ15"],RF13:["RFQ14"],RF14:["RFQ13"],RF15:["RFQ14","RFQ15"],RF16:["RFQ01","RFQ02","RFQ03","RFQ06"]};
+const FLAG_TEXT={
+RF01:"Stainless + chloride/HCl: require pitting and stress-corrosion evidence for the full composition, including cleaning agents.",
+RF02:"HF or unresolved fluoride: glass paths are withheld until the species is clarified (fluorinated organics are not automatically HF). No automatic alloy or liner substitution.",
+RF03:"Hot alkali or hot phosphoric acid: glass paths are withheld pending written boundary evidence from the manufacturer.",
+RF04:"Alloy C-22/C-276 evidence frame: parent metal, weld, HAZ, filler, repair zones and impurities, per medium. Not a universal answer.",
+RF05:"Cleaning chemistry is separate evidence: CIP, caustic, acid and passivation interactions must be listed, not assumed from the process medium.",
+RF06:"Glass thermal pattern: shock/cycling/hot cleaning needs written operating boundaries from the manufacturer.",
+RF07:"Borosilicate mechanical scope: support and pressure/vacuum applicability need written evidence.",
+RF08:"Lined construction under vacuum: collapse resistance, permeation and vent inspection need written evidence.",
+RF09:"Ignition review: confirm ATEX/IECEx applicability and conductive-liner needs where relevant.",
+RF10:"Cleaning access: dead-leg, drainability and gap-free/flush-bottom requirements belong in the URS.",
+RF11:"Seals: gasket/seal compatibility evidence is required before bids can be compared.",
+RF12:"Relief scope only: lining/alloy direction, rupture-disc isolation, vent inspection and documents. No sizing here.",
+RF13:"Delivery: lead time, spares and alternatives must be transparent in every bid.",
+RF14:"Blanketing/vapour: review the gas and emission architecture and interfaces; no consumption calculation here.",
+RF15:"Bid basis: unify RFQ conditions and close document gaps before comparing prices.",
+RF16:"Technical gap: clarify the unknown categories first; do not fix a material route yet."};
+const RFQ_TEXT={
+RFQ01:"Full media list, process and cleaning listed separately",RFQ02:"Temperature and thermal-shock pattern (qualitative)",RFQ03:"Pressure history categories",RFQ04:"Quality boundary: non-sterile API / room grade / shared service",RFQ05:"Cleaning method, dead-leg/drainability, gap-free flush-bottom needs",RFQ06:"Material paths and withheld boundaries",RFQ07:"Glass evidence split: (a) glass-lined spark test, tantalum repair limit, alkali boundary; (b) borosilicate support and pressure applicability",RFQ08:"316L finish, 3.1 MTR, passivation, weld inspection",RFQ09:"Alloy UNS, 3.1 MTR, WPS/PQR, solid vs clad, weld/HAZ/filler evidence",RFQ10:"PFA/PTFE vacuum, permeation and conductive-liner evidence",RFQ11:"Seal compatibility and ATEX/IECEx applicability",RFQ12:"Relief assembly: disc isolation, vent inspection, lining/alloy direction (no sizing)",RFQ13:"Interfaces: utilities, blanketing/vapour, condensing/receiving, jacket-fluid contamination guard",RFQ14:"Document pack, critical spares, lead-time transparency",RFQ15:"Manufacturer statement: final sizing and guarantee by quoting manufacturer, assumptions itemised"};
+function fam(m){return m.startsWith("M04")?"M04":m.startsWith("M05")?"M05":m}
+function evaluate(a){
+ const mats=[...a.Q1.installed,...a.Q1.offered], fams=[...new Set(mats.map(fam))];
+ const chem=[...a.Q2.process,...a.Q2.cleaning], temps=[...a.Q3.process,...a.Q3.cleaning];
+ const has=(arr,...v)=>v.some(x=>arr.includes(x)), flags=[];
+ if(fams.includes("M02")&&has(chem,"chloride","hcl","oxidizing_halogen"))flags.push("RF01");
+ if(has(chem,"hf","fluoride_unresolved"))flags.push("RF02");
+ if(temps.includes("hot")&&has(chem,"strong_alkali","phosphoric_acid"))flags.push("RF03");
+ if(fams.includes("M05")||has(chem,"acid_alkali_cycle","redox_cycle"))flags.push("RF04");
+ if(a.Q2.cleaning.length)flags.push("RF05");
+ if(has(fams,"M01","M03")&&has(temps,"shock","cycling","hot"))flags.push("RF06");
+ if(fams.includes("M03")&&has(a.Q4,"vacuum","positive"))flags.push("RF07");
+ if(fams.includes("M04")&&a.Q4.includes("vacuum"))flags.push("RF08");
+ if(a.Q2.ignition!=="ruled_out")flags.push("RF09");
+ if(has(a.Q5.geometry,"complex","drainage_concern")||(a.Q5.service==="shared"&&a.Q5.cleaning.includes("manual")))flags.push("RF10");
+ flags.push("RF11");
+ if(a.Q1.unit==="relief")flags.push("RF12");
+ if(a.Q6.includes("lead_time"))flags.push("RF13");
+ if(has(a.Q6,"purge_loss","voc_loss"))flags.push("RF14");
+ if(has(a.Q6,"incomparable_bids","missing_docs"))flags.push("RF15");
+ const gap=a.Q1.basis==="unknown"||chem.includes("unknown")||a.Q2.contact.includes("unknown")||temps.includes("unknown")||a.Q4.includes("unknown")||a.Q5.quality==="unknown"||a.Q5.room==="unknown"||a.Q5.service==="unknown"||a.Q5.cleaning.includes("unknown")||a.Q5.geometry.includes("unknown")||a.Q6.includes("unknown");
+ if(gap)flags.push("RF16");
+ flags.sort();
+ const withhold=has(flags,"RF02","RF03")?["M01","M03"]:[];
+ const mode=flags.includes("RF16")?"clarify":(a.Q1.unit==="relief"?"relief":"evidence");
+ const review=mode==="evidence"?fams.filter(f=>["M01","M02","M03","M04","M05"].includes(f)&&!withhold.includes(f)).sort():[];
+ const items=new Set(["RFQ01","RFQ02","RFQ03","RFQ06","RFQ11","RFQ13","RFQ14","RFQ15"]);
+ if(a.Q1.unit!=="relief")["RFQ04","RFQ05"].forEach(x=>items.add(x));
+ if(has(fams,"M01","M03"))items.add("RFQ07");
+ if(fams.includes("M02"))items.add("RFQ08");
+ if(fams.includes("M04"))items.add("RFQ10");
+ if(fams.includes("M05"))items.add("RFQ09");
+ flags.forEach(f=>RULE_ITEMS[f].forEach(x=>items.add(x)));
+ const template=(mode==="evidence"&&review.includes("M01")&&a.Q5.room==="grade_d_confirmed"&&a.Q5.quality==="api_nonsterile"&&!withhold.length&&!a.Q6.includes("glass_damage"))?"reactor_documents":"none";
+ return {mode,withhold,review,flags,items:[...items].sort(),template};
+}
+function renderResult(r,a){
+ let h=`<div class="card"><h2>Result — mode: ${r.mode}</h2>`;
+ if(a&&a.Q1&&a.Q1.installed&&a.Q1.installed.length&&a.Q6&&["glass_damage","corrosion","seal_leak"].some(x=>a.Q6.includes(x)))h+=`<div class="ehs" role="alert"><b>Priority — EHS / integrity assessment first:</b> installed equipment with glass damage, corrosion, or seal leakage must be assessed for integrity and safety before RFQ comparison or continued-operation decisions.</div>`;
+ h+=r.withhold.length?`<p><b>Withheld paths:</b> ${r.withhold.map(materialLabel).join("; ")} (excluded from every section below)</p>`:"";
+ h+=r.review.length?`<p><b>Evidence paths to document:</b> ${r.review.map(materialLabel).join("; ")}</p>`:"<p>No material path is endorsed in this mode.</p>";
+ h+="<h3>Red flags</h3>"+r.flags.map(f=>`<p class="flag"><b>${f}</b> — ${FLAG_TEXT[f]}</p>`).join("");
+ h+="<h3>RFQ checklist</h3><table><tr><th>ID</th><th>Item</th><th>Conforms / Deviation / Pending / N/A with reason</th><th>Owner / Bidder / Keep-open</th></tr>"+
+  r.items.map(i=>`<tr><td>${i}</td><td>${RFQ_TEXT[i]}</td><td>Pending</td><td>Bidder</td></tr>`).join("")+"</table>";
+ if(r.template==="reactor_documents")h+=`<p><a class="btn ghost" id="tpl" target="_blank" rel="noopener" href="https://shenli4.gumroad.com/l/gmp-glass-lined-reactor-validation-suite?utm_source=selector&utm_medium=organic&utm_campaign=track_d_selector">Glass-lined documentation templates (Gumroad)</a></p>`;
+ h+=`<button id="copy" type="button">Copy RFQ checklist</button><button id="print" type="button">Print</button><p class="small">If copying fails, select the RFQ checklist text below manually:</p><textarea id="rfq-fallback" readonly aria-label="RFQ checklist copy fallback text"></textarea></div>`;
+ return h;
+}
+function track(event){const params={ui_locale:"en",copy_variant:"evidence"};if(typeof window.gtag==="function")window.gtag("event",event,params);else{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event,...params})}}
+let selectorStarted=false;function trackSelectorStartOnce(){if(selectorStarted)return;selectorStarted=true;track("selector_start")}
+const GROUPS=[
+ ["Q1.unit","1. Equipment unit","radio",["reactor","condenser_receiver","storage_blanketing","piping_valves","relief","undecided"]],
+ ["Q1.installed","1b. Installed material paths","checkbox",MATERIALS],
+ ["Q1.offered","1c. Offered material paths","checkbox",MATERIALS],
+ ["Q1.basis","1d. Status basis","radio",["new","documented","unknown"]],
+ ["Q2.process","2a. Process chemistry","checkbox",CHEM],
+ ["Q2.cleaning","2b. Cleaning / CIP / passivation chemistry","checkbox",CHEM],
+ ["Q2.contact","2c. Contact phase","checkbox",["liquid","vapour","condensate","interface","deposits","unknown"]],
+ ["Q2.ignition","2d. Ignition review","radio",["possible","ruled_out","unknown"]],
+ ["Q3.process","3a. Process temperature pattern","checkbox",TEMP],
+ ["Q3.cleaning","3b. Cleaning temperature pattern","checkbox",TEMP],
+ ["Q4","4. Pressure history","checkbox",["atmospheric","vacuum","positive","unknown"]],
+ ["Q5.quality","5a. Quality scope","radio",["api_nonsterile","special_chemical","other","unknown"]],
+ ["Q5.room","5b. Room grade","radio",["grade_d_confirmed","other","not_applicable","unknown"]],
+ ["Q5.service","5c. Service","radio",["dedicated","shared","unknown"]],
+ ["Q5.cleaning","5d. Cleaning method","checkbox",["cip","manual","other","none","unknown"]],
+ ["Q5.geometry","5e. Geometry / drainability","checkbox",["routine","complex","drainage_concern","unknown"]],
+ ["Q6","6. Current pain points","checkbox",["corrosion","glass_damage","seal_leak","residue","incomparable_bids","missing_docs","preparing_rfq","lead_time","purge_loss","voc_loss","none","unknown"]],
+ ["Q7","7. Stage","radio",["concept","urs","bids","retrofit","unknown"]]];
+const form=document.getElementById("f");
+GROUPS.forEach(([name,title,type,opts])=>{const d=document.createElement("div");d.className="card";
+ d.innerHTML=`<h3>${title}</h3>`+opts.map(o=>`<label><input type="${type}" name="${name}" value="${o}"> ${MATERIAL_LABELS[o]||o.replaceAll("_"," ")}</label>`).join("");form.appendChild(d)});
+const vals=n=>[...form.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value);
+const val=n=>vals(n)[0]||"";
+function collect(){return{Q1:{unit:val("Q1.unit"),installed:vals("Q1.installed"),offered:vals("Q1.offered"),basis:val("Q1.basis")},
+ Q2:{process:vals("Q2.process"),cleaning:vals("Q2.cleaning"),contact:vals("Q2.contact"),ignition:val("Q2.ignition")},
+ Q3:{process:vals("Q3.process"),cleaning:vals("Q3.cleaning")},Q4:vals("Q4"),
+ Q5:{quality:val("Q5.quality"),room:val("Q5.room"),service:val("Q5.service"),cleaning:vals("Q5.cleaning"),geometry:vals("Q5.geometry")},
+ Q6:vals("Q6"),Q7:val("Q7")}}
+form.addEventListener("change",trackSelectorStartOnce);
+document.getElementById("go").onclick=()=>{trackSelectorStartOnce();
+ const a=collect();
+ if(!a.Q1.unit||!a.Q1.basis||!a.Q2.process.length||!a.Q2.contact.length||!a.Q2.ignition||!a.Q3.process.length||!a.Q4.length||!a.Q5.quality||!a.Q5.room||!a.Q5.service||!a.Q5.cleaning.length||!a.Q5.geometry.length||!a.Q6.length||!a.Q7){alert("Please complete every categorical question.");return}
+ const r=evaluate(a),out=document.getElementById("out");out.innerHTML=renderResult(r,a);track("selector_result");
+ const text=r.items.map(i=>`${i} ${RFQ_TEXT[i]} [Conforms/Deviation/Pending/N/A with reason] [Owner/Bidder/Keep-open]`).join("\n");
+ document.getElementById("rfq-fallback").value=text;
+ document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text);track("rfq_copy")}catch(e){document.getElementById("rfq-fallback").select()}};
+ document.getElementById("print").onclick=()=>{track("rfq_print_open");window.print()};
+ const tpl=document.getElementById("tpl");if(tpl)tpl.onclick=()=>track("template_open");
+};
+document.getElementById("li").onclick=()=>track("linkedin_profile_open");
+document.getElementById("ice").onclick=async()=>{const t="Hi Han, I used your Equipment RFQ Red-Flag Selector and would value a vendor-neutral URS/P&ID red-flag review before we issue our RFQ. Advisory is By Inquiry — could we discuss scope?";
+ try{await navigator.clipboard.writeText(t)}catch(e){document.getElementById("icebreaker-fallback").select()}};
+window.SelectorEngine={evaluate,renderResult,materialLabel,MATERIAL_LABELS};
+</script></body></html>
