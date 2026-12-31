@@ -1,973 +1,520 @@
 <!doctype html>
-<!-- P2 Grade D HVAC Calculator Checker v3 DRAFT 20261230
-Owner: codex-night-shift-1 + external ChatGPT (6.3 Astra Extra High)
-Conversation: https://chatgpt.com/c/6b33e23e-6b8c-83e8-b0a7-e00d73d16ccc
-DRAFT ONLY: do not overwrite online version. AWAITING_EXTERNAL_DOT.
-v3 (boss decision 2026-12-30): recovery t=0 locked to end of challenge (aerosol generation stop); 0 <= t1 < t2, t2-t1 = 30 s, consecutive dual-channel (>=0.5 um and >=5.0 um) qualifying pair, endpoint = t2; example criterion t2 <= 15.0 min. Annex 1 <20 min listed only as clean-up guidance, not the comparison criterion.
-Internal test: logs/night1_20261230_calculator_test.log (12/12 DOM-stub checks, blank/invalid never PASS)
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport"
-         content="width=device-width,initial-scale=1">
-
-<meta http-equiv="Content-Security-Policy"
-         content="default-src 'none';
-                    style-src 'unsafe-inline';
-                    script-src 'unsafe-inline';
-                    img-src data:;
-                    base-uri 'none';
-                    form-action 'none'">
-
-<link rel="icon" href="data:,">
-<title>Grade D HVAC | Example calculator</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="color-scheme" content="light">
+<title>Grade D HVAC checker · V6</title>
 <style>
-* {
-    box-sizing: border-box;
-}
-body {
-    margin: 0;
-    background: #eff4f6;
-    color: #142e3c;
-    font: 1rem/1.48 system-ui, sans-serif;
-}
-
-main {
-    max-width: 74rem;
-    margin: auto;
-    padding: clamp(.8rem, 3vw, 2rem);
-}
-
-header, section, footer {
-    background: white;
-    border: 1px solid #c3d3db;
-    border-radius: 1rem;
-    padding: 1.1rem;
-}
-
-header {
-    background: #103548;
-    color: white;
-}
-
-h1, h2, p {
-    margin: 0 0 .6rem;
-}
-
-h1 {
-    font-size: clamp(1.5rem, 4vw, 2.25rem);
-}
-
-h2 {
-    font-size: 1.2rem;
-}
-
-small {
-    font-weight: 700;
-    letter-spacing: .08em;
-}
-#cards, .fields, .actions {
-    display: grid;
-    gap: .8rem;
-}
-
-#cards {
-    margin: 1rem 0;
-    grid-template-columns:
-      repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
-}
-
-.fields {
-    grid-template-columns:
-      repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-}
-
-section, label {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-label {
-    justify-content: space-between;
-    font-size: .93rem;
-    font-weight: 600;
-}
-
-input, select, button {
-    min-height: 46px;
-    border-radius: .5rem;
-    font: inherit;
-    font-size: 1rem;
-    padding: .5rem;
-}
-
-input, select {
-    margin-top: .25rem;
-    width: 100%;
-    background: white;
-    color: inherit;
-    border: 1px solid #76909d;
-}
-
-button {
-    border: 1px solid #17716f;
-    background: #126563;
-    color: white;
-    font-weight: 650;
-    cursor: pointer;
-}
-
-button + button, header button {
-    background: white;
-    color: #104e52;
-}
-
-:focus-visible {
-    outline: 3px solid #bd6200;
-    outline-offset: 2px;
-}
-
-.actions {
-    grid-template-columns: 1fr 1fr;
-    margin: 1rem 0;
-}
-
-.formula {
-    font-weight: 650;
-    color: #125e62;
-}
-
-.source, footer, .snapshot {
-    font-size: .93rem;
-    color: #3c5666;
-}
-
-.status {
-    border-left: 5px solid;
-    padding: .75rem;
-    background: #e4f1fa;
-    color: #144976;
-    margin: auto 0 0;
-    font-weight: 650;
-    overflow-wrap: anywhere;
-}
-
-[data-state="PASS"] {
-    background: #def6ea;
-    color: #09533d;
-}
-
-[data-state="FAIL"] {
-    background: #ffeaeb;
-    color: #912331;
-}
-
-[data-state="INVALID"] {
-    background: #fff3da;
-    color: #774000;
-}
-
-.snapshot {
-    display: none;
-    overflow-wrap: anywhere;
-}
-
-@media print {
-    @page {
-        margin: 13mm;
-    }
-
-    body, header, section, footer {
-        color: black;
-        background: white;
-        font-size: 10pt;
-    }
-
-    main, header, section, footer {
-        padding: 0;
-        border: none;
-        max-width: none;
-    }
-
-    h1 {
-        font-size: 16pt;
-    }
-
-    h2 {
-        font-size: 13pt;
-    }
-
-    .fields, .actions, button {
-        display: none;
-    }
-
-    #cards, .snapshot {
-        display: block;
-    }
-
-    section, footer, header {
-        break-inside: avoid;
-    }
-
-    section {
-        border-top: 1px solid #999;
-        padding: 8pt 0;
-        border-radius: 0;
-    }
-
-    .source, .snapshot, .formula,
-    footer, .status[data-state] {
-        font-size: 10pt;
-        color: black;
-        background: white;
-    }
-
-    .status {
-        padding: 4pt;
-        border-left: 2pt solid;
-    }
+:root{--navy:#112e3c;--ink:#142f3d;--muted:#4b6370;--line:#d7e2e5;--teal:#006b62;--tint:#e2f4f0;--bad:#a52b32;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f3f6f8;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,a,select,input,textarea{touch-action:manipulation}
+button{border:1px solid var(--line);background:white;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;min-height:42px;padding:9px 14px;line-height:1.4}
+button:hover{background:#f1f7f8;border-color:#9eafb6}
+button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #137bc4;outline-offset:3px}
+button svg,.ico{height:18px;width:18px;flex-shrink:0}
+a{color:var(--teal);font-weight:650;text-underline-offset:4px}
+h1,h2,h3,p{margin:0}
+h1,h2{letter-spacing:-.035em;line-height:1.2}
+h1{font-size:clamp(29px,3vw,38px);font-weight:720}
+h2{font-size:24px}
+h3{font-size:16px}
+.wrap{max-width:1272px;margin:auto;padding:0 36px}
+.top{background:var(--navy);color:white}
+.mast,.brand,.toolrow,.intro,.navitem,.row,.strip,.caption,.foot,.exports,.buttons,.byline{display:flex;align-items:center}
+.mast,.intro,.strip,.row,.foot,.caption,.toolrow{justify-content:space-between;gap:16px}
+.mast{height:66px}
+.brand{font-weight:650;letter-spacing:-.015em;font-size:17px;gap:11px}
+.logo{width:33px;height:33px;color:#72e1c2}
+.byline{gap:20px;color:#c9dfdf;font-size:13px}
+.byline span{display:flex;align-items:center;gap:7px}
+.draft{color:#fcdea4;border:1px solid #806a47;border-radius:5px;background:#3d4140;padding:4px 10px;letter-spacing:.09em;font-size:11px;font-weight:700}
+.intro{padding:31px 0 25px;flex-wrap:wrap}
+.sub{color:var(--muted);margin-top:7px;font-size:14px}
+.exports,.buttons{gap:9px}
+.exports select{width:auto;height:44px;font-size:14px;min-width:150px}
+.exports button{min-height:44px}
+.mainbtn{color:white;background:var(--teal);border-color:var(--teal)}
+.mainbtn:hover{background:#00534c;border-color:#00534c}
+.layout{display:grid;grid-template-columns:244px minmax(0,1fr);gap:23px;align-items:start}
+nav,.sheet{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 7px #11364b04,0 1px 2px #11364b05}
+nav{padding:12px}
+.smallcap{font-weight:700;letter-spacing:.115em;text-transform:uppercase;font-size:11px;line-height:1.4}
+.navcap{padding:8px 11px 11px;color:#536a78}
+.navitem{width:100%;background:none;justify-content:flex-start;border:1px solid transparent;padding:13px 10px;gap:11px;color:#3f5867;text-align:left;min-height:49px;font-size:14px;font-weight:550}
+.navitem+.navitem{margin-top:4px}
+.navitem svg{width:20px;height:20px}
+.navitem[aria-current=true]{color:#005e56;background:#def3ee;border-color:#c2e6dd;font-weight:700}
+.navitem[aria-current=true]:after{content:"";border:solid currentColor;border-width:0 1.6px 1.6px 0;padding:2.6px;transform:rotate(-45deg);margin-left:auto}
+.line{border-top:1px solid var(--line);margin-top:12px;padding-top:17px}
+.scope{padding:17px 11px 2px;color:var(--muted);font-size:13px}
+.scope strong{color:var(--ink);display:block;margin-bottom:5px}
+.mobilemenu{display:none}
+.toolrow{padding:21px 25px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:6px;color:var(--teal)}
+.exmark{color:#79480b;font-weight:700;font-size:11px;margin-left:6px}.dataflag{font-size:12px;color:var(--muted);letter-spacing:normal;padding-left:10px;border-left:1px solid var(--line);text-transform:none;font-weight:550}
+.buttons button{min-height:38px;padding:8px 12px;font-size:13px}
+.buttons .light{color:var(--teal)}
+.content{padding:23px 25px 20px;display:grid;grid-template-columns:minmax(0,1.17fr) minmax(275px,1fr);gap:26px}
+.inputs,.result,.sheet,.layout>*{min-width:0}
+.help{font-size:14px;color:var(--muted);margin:0 0 16px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.field{min-width:0;display:flex;flex-direction:column;justify-content:flex-start}
+.wide{grid-column:1/-1}
+label,.flabel{display:block;font-size:13px;font-weight:650;margin-bottom:6px;line-height:1.35;color:#294554}
+input,select,textarea{background:white;min-width:0;width:100%;min-height:44px;border:1px solid #afc1c9;border-radius:8px;padding:9px 11px;line-height:1.35;font-size:16px}
+input,select{font-variant-numeric:tabular-nums}
+input{font-family:var(--mono)}
+input:hover,select:hover{border-color:#55818a}
+input:focus,select:focus{border-color:#006b62}
+input::placeholder{font-family:inherit;color:#69808c;font-size:14px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 49%,#42606b 50%),linear-gradient(135deg,#42606b 49%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+[aria-invalid=true]{border-color:#bc4f52;background-color:#fffafa}
+.error{font-size:12px;color:var(--bad);margin-top:4px;font-weight:550}
+.error:empty{display:none}
+.control{display:flex;position:relative;margin-top:auto;align-items:center;gap:6px}
+.control button{position:absolute;right:3px;min-height:34px;min-width:35px;font-size:17px;padding:3px 7px;border:none;color:#345b67;background:#edf4f6;border-radius:6px}
+.control button:hover{background:#deebee}
+.signed{padding-right:42px}
+.hint{color:#57707d;font-size:12px;margin-top:14px;line-height:1.5}
+.result{padding:19px 20px;border:1px solid #c6dfe0;background:#edf7f6;border-radius:12px;align-self:stretch;display:flex;flex-direction:column;gap:12px}
+.result .smallcap{color:#375b62}
+.result[data-state=INVALID],.result[data-state=FAIL]{background:#fff5f3;border-color:#f0d1cb}
+.result[data-state=ESTIMATE]{background:#fff8ea;border-color:#edd6ad}
+.badge{display:inline-block;background:#d1e8ed;color:#134f64;border-radius:5px;font-size:11px;letter-spacing:.07em;font-weight:750;padding:5px 9px;line-height:1.3}
+[data-state=PASS] .badge{color:#045f48;background:#cbeee1}
+[data-state=FAIL] .badge,[data-state=INVALID] .badge{color:#93282c;background:#ffdfdb}
+[data-state=ESTIMATE] .badge{color:#79480b;background:#fee4ae}
+.measure{font-variant-numeric:tabular-nums;line-height:1.12;letter-spacing:-.04em;font-size:clamp(32px,3vw,42px);overflow-wrap:anywhere;font-weight:680}
+.measure.long{font-size:25px;letter-spacing:-.02em}
+.measure small{font-size:.53em;letter-spacing:-.01em;font-weight:550}
+.detail{font-size:14px;color:#304e59;overflow-wrap:anywhere}
+.chart{margin:0;display:block}
+.chart svg{display:block;width:100%;height:auto;max-height:97px}
+.formula{margin-top:auto;padding-top:13px;border-top:1px solid #bccfd2}
+.formula code,.printcard code{display:block;font:600 13px/1.6 var(--mono);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.errors{margin:0;padding-left:17px;color:#862c30;font-size:13px}
+.errors li+li{margin-top:4px}
+.exmark{color:#955b0d;font-size:11px;font-weight:600;margin-left:4px;white-space:nowrap}
+.sources{margin:0 25px;border-top:1px solid var(--line);padding:17px 0 20px;display:grid;gap:10px}
+.source{display:grid;grid-template-columns:151px 1fr;gap:12px;color:var(--muted);font-size:13px;align-items:baseline}
+.source strong{color:var(--ink);line-height:1.4}
+.source strong:before{content:"";display:inline-block;height:8px;width:8px;margin:0 8px 1px 0;background:#617d96;border-radius:2px}
+.source:first-child strong:before{background:#087c71}
+.foot{font-size:13px;border-top:1px solid #d3dfe3;margin-top:25px;padding:19px 0 26px;color:var(--muted);flex-wrap:wrap}
+.foot a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:32px}
+.foot a svg{height:15px;width:15px}
+.note{margin:12px 0;color:var(--muted);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:white;background:var(--navy);border-radius:9px;font-size:14px;box-shadow:0 4px 13px #12262d25;max-width:93vw;width:max-content;z-index:5}
+#notice:not(:empty){padding:12px 20px}
+dialog{max-width:min(93vw,640px);width:95%;border:none;padding:23px;border-radius:16px;box-shadow:0 20px 80px #07223044;color:var(--ink)}
+dialog::backdrop{background:#0c233672}
+dialog textarea{height:44vh;font:14px/1.5 var(--mono);margin:14px 0}
+#printout{display:none}
+@media(max-width:1160px){.wrap{padding:0 24px}.layout{grid-template-columns:215px minmax(0,1fr);gap:17px}.content{gap:18px;padding:20px}.navitem{font-size:13px;gap:8px;padding-inline:8px}.navitem svg{width:17px}.source{grid-template-columns:149px 1fr}.sources{margin-inline:20px}.result{padding:16px}.toolrow{padding:19px 20px}.intro{padding-top:24px}}
+@media(max-width:1000px){.layout{display:block}.side{display:none}.mobilemenu{display:flex;align-items:center;gap:12px;margin-bottom:14px}.mobilemenu label{margin:0;white-space:nowrap}.mobilemenu select{flex:1;font-weight:600}.intro{padding-bottom:20px;gap:15px}.exports{flex-wrap:wrap}.exports select{flex:1}.intro .sub{max-width:600px}.brand{font-size:16px}}
+@media(max-width:715px){.wrap{padding:0 15px}.mast{height:55px}.byline span:first-child{display:none}.brand{font-size:15px;gap:8px}.logo{width:26px;height:26px}.intro{padding:18px 0 13px;gap:13px}.sub{font-size:13px;margin-top:4px}.exports{width:100%;flex-wrap:nowrap;gap:7px}.exports select,.exports button{font-size:13px;min-width:0;padding-inline:10px;gap:5px}.exports select{padding-right:25px}.exports .print{width:43px;padding:6px}.print span{position:absolute;clip-path:inset(50%)}.mobilemenu{margin-bottom:12px}.mobilemenu label{display:none}.mobilemenu select{font-size:15px}.sheet{border-radius:13px}.content{display:block;padding:15px}.toolrow{padding:15px;gap:10px}.toolrow h2{font-size:22px}.buttons{width:100%}.buttons button{min-height:41px;flex:1;padding:7px}.result{margin-top:18px}.fields{gap:13px 10px}.help{font-size:13px;margin-bottom:12px}.source{display:block}.source strong{display:block;margin-bottom:4px}.sources{margin-inline:15px;gap:13px}.foot{margin-top:16px;gap:6px}.hint{font-size:12px}.navcap{padding-left:0}.field label{font-size:13px}.byline .draft{font-size:10px}.control input,.control select{font-size:16px}.control input{padding-left:8px}.chart svg{max-height:102px}.scope-mobile{display:block!important}}
+@media(max-width:380px){.wrap{padding:0 10px}.exports button svg:not(.print svg){display:none}.exports button{padding-inline:7px}.sheet .fields{gap:12px 8px}.field label{font-size:12px}.buttons button{font-size:12px}.result{padding:13px}.signed{padding-right:36px}.control button{min-width:29px}.control select{padding-left:7px}.measure{font-size:30px}}
+@page{margin:12mm}
+@media print{
+ body{background:white;font:10pt/1.35 Arial,sans-serif;color:#132633}
+ header,main,footer,dialog,#notice,noscript,.wrap{display:none!important}
+ #printout{display:block!important}
+ #printout h1{font-size:18pt}#printout h2{font-size:13pt}
+ .printcard{break-inside:avoid;page-break-inside:avoid;padding:10pt 0;border-top:1pt solid #6b818b;margin-top:10pt}
+ #printout p{margin:4pt 0}#printout code{font-size:9pt}
+ #printout.multi{font-size:9.5pt;line-height:1.28}
+ #printout.multi .printcard{padding:5pt 0;margin-top:6pt}
+ #printout.multi .printcard:nth-of-type(5){break-before:page;page-break-before:always;margin-top:0;border-top:0}
+ #printout.multi .printcard:nth-of-type(5)::before{content:"Grade D HVAC checker  /  V6";display:block;font-size:10pt;font-weight:700;border-bottom:1pt solid #6b818b;margin-bottom:8pt;padding-bottom:5pt}
+ #printout.multi p{margin:3pt 0}
+ #printout.multi code{line-height:1.35}
+ .printcard dl{display:grid;grid-template-columns:1fr 1fr;gap:2pt 12pt;margin:6pt 0}
+ .printcard dl div{display:flex;gap:5pt;justify-content:space-between;border-bottom:.4pt solid #ddd}
+ .printcard dd{margin:0;font-weight:600} .printcard p{overflow-wrap:anywhere}
+ .printcard .b{font-size:11pt;font-weight:700}.end{font-size:9pt;border-top:1pt solid #6b818b;padding-top:8pt;break-inside:avoid}
 }
 </style>
 </head>
-
 <body>
-<main>
-<header>
-  <small>DRAFT · EU GMP GRADE D ONLY · NO PQ</small>
-
-  <h1>HVAC calculations</h1>
-
-  <p>
-    <strong>Example calculator, site-approved criteria prevail, not a
-compliance determination.</strong>
-  </p>
-
-  <p>
-    Use generic data only. Each check runs independently as
-    you type. Choose “Use example” to fill one check.
-    PASS and FAIL refer only to the displayed comparison.
-    No overall verdict.
-  </p>
-
-  <p>
-    All fields and units are required. Use unsigned decimals
-    with a period, up to 9 whole and 6 fractional digits.
-    No commas, signs or exponents. Select units explicitly.
-    One unit selector covers all quantities named in its label.
-  </p>
-
-  <p>
-    Related templates (editable drafting baseline; site QA/QP approval required):
-    <a href="https://shenli4.gumroad.com/l/eu-gmp-grade-d-cleanroom-hvac-validation-suite?utm_source=calculator&amp;utm_medium=organic&amp;utm_campaign=gmp_calculator_20261230">Grade D HVAC Suite</a> ·
-    <a href="https://shenli4.gumroad.com/l/grade-d-plant-validation-bundle?utm_source=calculator&amp;utm_medium=organic&amp;utm_campaign=gmp_calculator_20261230">Plant Bundle</a> ·
-    <a href="https://shenli4.gumroad.com/l/free-gmp-reactor-oq-cheat-sheet?utm_source=calculator&amp;utm_medium=organic&amp;utm_campaign=gmp_calculator_20261230">Free reactor OQ cheat sheet</a>
-  </p>
-
-  <button type="button" id="print">
-    Print calculations
-  </button>
+<header class="top">
+ <div class="wrap mast">
+  <div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M3 12h17a4.5 4.5 0 1 0-4.5-4.5M6 18h22a4 4 0 1 0-4-4M3 24h17a4.5 4.5 0 1 1-4.5 4.5"/></svg>EU GMP <span style="color:#81b2b4">/</span> Grade D</div>
+  <div class="byline"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Offline worksheet</span><span class="draft">V6</span></div>
+ </div>
 </header>
-
-<noscript>
-  INVALID — JavaScript is required for all checks.
-</noscript>
-
-<div id="cards"></div>
-
-<footer>These templates are an editable drafting baseline only. Site
-adaptation, review and approval by your QA/QP remain your organization's
-responsibility. They do not guarantee audit-ready documents or regulatory
-acceptance. All examples are de-identified and generic; do not insert
-confidential site data into shared copies.</footer>
+<main class="wrap">
+ <div class="intro">
+  <div><h1>Grade D HVAC checker</h1><p class="sub" id="limit">Example calculator, site-approved criteria prevail, not a compliance determination.</p></div>
+  <div class="exports" role="group" aria-label="Copy and print options">
+   <select id="scope" aria-label="Scope for copying and printing" title="Applies to Copy summary and Print"><option value="one">Current check</option><option value="all">All checks</option></select>
+   <button type="button" id="copy" class="mainbtn" aria-label="Copy summary"><span>Copy summary</span></button>
+   <button type="button" id="print" class="print" aria-label="Print" title="Print selected scope"><span>Print</span></button>
+  </div>
+ </div>
+ <div class="layout">
+  <div class="side">
+   <nav id="nav" aria-label="Worksheet sections"></nav>
+   <aside class="scope"><strong>Scope</strong>EU GMP Grade D only. No PQ, site execution or sign-off. Each comparison is independent.</aside>
+  </div>
+  <div class="mobilemenu"><label for="jump">Worksheet</label><select id="jump" aria-label="Choose a check or helper"></select></div>
+  <section class="sheet" aria-labelledby="heading">
+   <div class="toolrow">
+    <div><div class="kicker smallcap"><span id="index"></span><span class="dataflag" id="flag"></span></div><h2 id="heading" tabindex="-1">HVAC calculations</h2></div>
+    <div class="buttons" role="group" aria-label="Current check only">
+     <button type="button" id="load" class="light" aria-label="Load example for current check" title="Replace this check’s inputs with example data">Load example</button>
+     <button type="button" id="clear" aria-label="Clear current check" title="Clear all entries in this check">Clear</button>
+    </div>
+   </div>
+   <noscript>INVALID — JavaScript is required for every check.</noscript>
+   <div class="content">
+    <div class="inputs"><p class="help" id="help"></p><div id="fields" class="fields"></div><p class="hint" id="hint"></p></div>
+    <div class="result" id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <div id="sources" class="sources"></div>
+  </section>
+ </div>
+ <p class="note scope-mobile" style="display:none">Grade D only. No PQ, site execution or sign-off. Each comparison is independent.</p>
 </main>
-
+<footer class="wrap">
+ <div class="foot">
+  <p id="disclaimer">These templates and this checker are an editable drafting baseline only. Site adaptation, review and approval by your QA/QP remain your organization's responsibility. They do not guarantee audit-ready documents or regulatory acceptance. All examples are de-identified and generic. Do not insert confidential site data into shared copies.</p>
+  <a href="https://shenli4.gumroad.com/l/grade-d-plant-validation-bundle?utm_source=checker&utm_medium=organic&utm_campaign=gmp_checker_v6_20261231" rel="noreferrer noopener" target="_blank">View Plant Bundle <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+ </div>
+</footer>
+<div id="notice" role="status" aria-live="polite"></div>
+<dialog id="fallback" aria-labelledby="manualTitle"><h2 id="manualTitle">Copy plain text</h2><p class="sub">Automatic copying is unavailable. Select the text and use your device’s Copy command.</p><textarea readonly id="manual" aria-label="Plain text summary"></textarea><div class="row"><button id="selecttext" type="button">Select all</button><button class="mainbtn" id="close" type="button">Done</button></div></dialog>
+<div id="printout"></div>
 <script>
-"use strict";
-
-/*
-     Grade D HVAC calculator — draft.
-
-     All validated numeric inputs use millionths as BigInt
-     values for pressure, airflow and criterion comparisons.
-
-     Type conventions
-     "room" = required generic room identifier
-     "0"     = nonnegative decimal
-     "+"     = strictly positive decimal
-     Array   = explicit required unit selection
-*/
-
-const S = 1000000n;
-
-const volume = [
-     ["v", "Room volume V", "+"],
-     ["vu", "Volume unit", ["m³"]]
-];
-
-const rate = [
-     ["a", "Target ACH", "+"],
-     ["au", "ACH unit", ["h⁻¹"]]
-];
-
-const conc = [
-     "cu",
-     "Shared concentration unit",
-     ["particles/m³"]
-];
-
-const verdict = ok => ok ? "PASS" : "FAIL";
-
-/*
-     Format scaled integers without converting the acceptance
-     calculation to floating-point arithmetic.
-     An ellipsis indicates a truncated repeating or longer
-     decimal result.
-*/
-function decimal(x, d = 6, more = false) {
-     const s = (x < 0n ? -x : x)
-          .toString()
-          .padStart(d + 1, "0");
-
-     const f = s.slice(-d);
-
-     return (x < 0n ? "-" : "") +
-          s.slice(0, -d) +
-          (
-               more
-                 ? "." + f + "…"
-                 : ("." + f)
-                      .replace(/0+$/, "")
-                      .replace(/\.$/, "")
-          );
-}
-
-/* -------------------------------------------------------
-         CALCULATION DEFINITIONS
-         ------------------------------------------------------- */
-
-const checks = [
-
-     /* 01 — DIFFERENTIAL PRESSURE */
-
-     {
-          title: "01      Differential pressure",
-
-          formula:
-               "ΔP = P1 − P2. Compare ΔP ≥ positive minimum. " +
-               "Room 1 is expected to be higher.",
-
-          source:
-               "Template example. Enter both pressures against " +
-               "the same datum. Annex 1 §4.14 gives 10 Pa as " +
-               "guidance for adjacent rooms of different grades. " +
-               "It does not set a universal Grade D room-pair threshold.",
-     fields: [
-          ["r", "Reference room 1", "room"],
-          ["s", "Reference room 2", "room"],
-          ["x", "P1", "0"],
-          ["y", "P2", "0"],
-          ["m", "Minimum ΔP", "+"],
-          ["u", "P1, P2 and minimum unit", ["Pa"]]
-     ],
-
-     demo: ["D-01", "D-02", 23, 15, 8, "Pa"],
-
-     run(z) {
-          const key = s => s
-               .normalize("NFKC")
-               .toLowerCase()
-               .replace(/\s+/g, " ")
-               .trim();
-
-          if (key(z.r) === key(z.s)) {
-               return [
-                    "INVALID",
-                    "Reference room 2 must differ from reference room 1."
-               ];
-          }
-
-          const diff = z.x - z.y;
-
-          return [
-               verdict(diff >= z.m),
-
-               z.r + " − " + z.s + " = " +
-               (diff > 0n ? "+" : "") +
-               decimal(diff) +
-               " Pa. Minimum +" +
-               decimal(z.m) +
-               " Pa."
-          ];
-     }
-},
-
-/* 02 — AIR CHANGES PER HOUR */
-{
-     title: "02          Supply air changes per hour",
-
-     formula:
-          "ACH = Q in m³/h ÷ V in m³. " +
-          "Multiply L/s by 3.6 first. Compare ACH ≥ target.",
-
-     source:
-          "Template example. Enter the minimum ACH for this " +
-          "comparison. No universal Annex 1 ACH target is assumed. " +
-          "… marks a truncated display.",
-
-     fields: [
-          ["q", "Supply airflow Q", "0"],
-          ["qu", "Supply airflow unit", ["m³/h", "L/s"]],
-          ...volume,
-          ...rate
-     ],
-
-     demo: [1200, "m³/h", 100, "m³", 12, "h⁻¹"],
-
-     run(z) {
-          /*
-               Q and V are both represented in millionths.
-               The extra multiplier preserves the ACH scale.
-               Compare by cross-multiplication before formatting.
-          */
-
-          const q = z.q *
-               (z.qu === "L/s" ? 3600000n : S);
-
-          return [
-               verdict(q >= z.a * z.v),
-
-               decimal(q / z.v, 6, q % z.v !== 0n) +
-               " h⁻¹. Minimum " +
-               decimal(z.a) +
-               " h⁻¹."
-          ];
-     }
-},
-/* 03 — REQUIRED AIRFLOW */
-
-{
-     title: "03        Required supply airflow",
-
-     formula:
-          "Q required (m³/h) = target ACH (h⁻¹) × V (m³).",
-
-     source:
-          "Template example. The entered target is a design input. " +
-          "This calculation has no acceptance criterion.",
-
-     fields: [
-          ...volume,
-          ...rate
-     ],
-
-     demo: [100, "m³", 12, "h⁻¹"],
-
-     run: z => [
-          "RESULT",
-          decimal(z.v * z.a, 12) + " m³/h"
-     ]
-},
-
-/* 04 — CONVENTIONAL WATER COLUMN CONVERSION */
-
-{
-     title: "04        Water column to pressure",
-
-     formula:
-          "Pressure (Pa) = conventional head (mmH₂O) × 9.80665.",
-
-     source:
-          "Unit conversion only. NIST SP 811, Appendix B.9, " +
-          "conventional millimeter of water. " +
-          "No acceptance criterion.",
-
-     fields: [
-          ["h", "Water column height", "0"],
-          ["u", "Water column unit", ["mmH₂O"]]
-     ],
-     demo: [2, "mmH₂O"],
-
-     run: z => [
-          "RESULT",
-          decimal(z.h * 980665n, 11) + " Pa"
-     ]
-},
-
-/* 05 — CONFIRMED RECOVERY ENDPOINT */
-
-{
-     title: "05       Recovery endpoint",
-
-     formula:
-          "t = 0 is the end of challenge (aerosol " +
-          "generation stop). Require 0 ≤ t1 < t2 and " +
-          "t2 − t1 = 30 s (0.5 min, consecutive pair); " +
-          "both samples must meet both limits on both " +
-          "channels (≥0.5 µm and ≥5.0 µm). Endpoint = " +
-          "t2, the second (confirming) reading. " +
-          "Example criterion: t2 ≤ 15.0 min.",
-
-     source:
-          "Annex 1 regulatory values, §4.27 Table 1, Grade D " +
-          "at rest. Per m³, ≥0.5 µm ≤ 3,520,000 and " +
-          "≥5 µm ≤ 29,300. Annex 1 §4.29(iii) <20 min is " +
-          "clean-up guidance only — it is NOT the comparison " +
-          "criterion here. The ≤15 min example criterion and " +
-          "the 30-second consecutive two-reading rule are " +
-          "template examples; site-approved criteria prevail. " +
-          "Use consecutive readings at one location, with " +
-          "cumulative size counts per sample. t = 0 is the " +
-          "end of challenge (aerosol generation stop) only; " +
-          "Annex 1 clean-up guidance is listed separately " +
-          "above and does not define t = 0. " +
-          "Use the first qualifying pair.",
-
-     fields: [
-          ["tu", "Time unit for t1 and t2", ["min"]],
-          conc,
-          ["t1", "First time t1 (min from t = 0, challenge end)", "0"],
-          ["t2", "Confirming time t2 (min from t = 0, challenge end)", "0"],
-          ["a1", "First ≥0.5 µm", "0"],
-          ["a2", "Confirming ≥0.5 µm", "0"],
-          ["b1", "First ≥5 µm", "0"],
-          ["b2", "Confirming ≥5 µm", "0"]
-     ],
-
-     demo: [
-     "min",
-     "particles/m³",
-     14.5,
-     15,
-     3520000,
-     3400000,
-     29300,
-     28000
-],
-
-run(z) {
-     if (z.t1 < 0n) {
-          return [
-               "INVALID",
-               "First time t1 must be ≥ 0 min from t = 0 " +
-               "(end of challenge / aerosol generation stop)."
-          ];
-     }
-
-     if (z.t2 <= z.t1) {
-          return [
-               "INVALID",
-               "Confirming time t2 must be later than first time t1."
-          ];
-     }
-
-     if (z.t2 - z.t1 !== S / 2n) {
-          return [
-               "INVALID",
-               "Non-consecutive sampling: t2 − t1 must be exactly " +
-               "30 s (0.5 min, consecutive pair)."
-          ];
-     }
-
-     /*
-          Cumulative counts from the same sample cannot have
-          more particles ≥5 µm than particles ≥0.5 µm.
-     */
-
-     if (z.b1 > z.a1) {
-          return [
-               "INVALID",
-               "First ≥5 µm exceeds first ≥0.5 µm."
-          ];
-     }
-
-     if (z.b2 > z.a2) {
-          return [
-               "INVALID",
-               "Confirming ≥5 µm exceeds confirming ≥0.5 µm."
-          ];
-     }
-
-     const misses = [];
-
-     for (const i of [1, 2]) {
-          const name = i === 1 ? "First" : "Confirming";
-              if (z["a" + i] > 3520000n * S) {
-                   misses.push(name + " ≥0.5 µm");
-              }
-
-              if (z["b" + i] > 29300n * S) {
-                   misses.push(name + " ≥5 µm");
-              }
-         }
-
-         if (misses.length) {
-              return [
-                   "FAIL",
-                   "No confirmed endpoint for this pair. " +
-                   "Above limit: " +
-                   misses.join(", ") +
-                   "."
-              ];
-         }
-
-         /*
-              Use the confirming reading's timestamp.
-              Never substitute the first qualifying timestamp.
-         */
-
-         return [
-              verdict(z.t2 <= 15n * S),
-
-              "Confirmed at " +
-              decimal(z.t2) +
-              " min from t = 0 (end of challenge / aerosol " +
-              "generation stop). Example criterion t2 ≤ 15.0 min " +
-              "(Annex 1 <20 min is clean-up guidance only, " +
-              "listed separately; it does not define t = 0)."
-         ];
-     }
-},
-
-/* 06 — PARTICLE DECAY ESTIMATE */
-
-{
-     title: "06          Particle decay estimate",
-
-     formula:
-         "C(t) = C₀ × exp(−k × t / 60). " +
-         "Time to target = (60 / k) × ln(C₀ / Ctarget).",
-source:
-     "Template model. ESTIMATE — NOT A CRITERION. " +
-     "Require 0 < Ctarget < C₀. Assume perfect mixing, " +
-     "zero background, constant effective clean-air rate k " +
-     "and no new source. Use the same size channel. " +
-     "Supply ACH may differ from k. " +
-     "This estimate cannot confirm recovery.",
-
-fields: [
-     ["c", "Initial concentration C₀", "+"],
-     ["g", "Target concentration", "+"],
-     conc,
-     ["k", "Effective clean-air ACH k", "+"],
-     ["ku", "Effective ACH unit", ["h⁻¹"]],
-     ["t", "Elapsed time", "0"],
-     ["tu", "Elapsed time unit", ["min"]]
-],
-
-demo: [
-     1000000,
-     10000,
-     "particles/m³",
-     12,
-     "h⁻¹",
-     10,
-     "min"
-],
-
-run(z) {
-     if (z.g >= z.c) {
-          return [
-               "INVALID",
-               "Target concentration must be below initial concentration."
-          ];
-     }
-
-     /*
-          Floating-point arithmetic is used only for the
-          exponential estimate. This module cannot return PASS.
-     */
-              const n = x => Number(x) / 1e6;
-
-              const c = n(z.c) *
-                   Math.exp(-n(z.k) * n(z.t) / 60);
-
-              const t = 60 / n(z.k) *
-                   Math.log1p(n(z.c - z.g) / n(z.g));
-
-              const fmt = x =>
-                   Number(x.toPrecision(7)).toString();
-
-              return [
-                   "ESTIMATE — NOT A CRITERION",
-
-                   "C(t) " +
-                   (c < 1e-6 ? "< 0.000001" : "≈ " + fmt(c)) +
-                   " particles/m³. Time to target ≈ " +
-                   fmt(t) +
-                   " min."
-              ];
-          }
-     }
-];
-
-/* -------------------------------------------------------
-         SAFE DOM CONSTRUCTION
-         ------------------------------------------------------- */
-
-function el(parent, tag, text, cls) {
-     const x = document.createElement(tag);
-
-     x.textContent = text;
-
-     if (cls) {
-          x.className = cls;
-     }
-
-     parent.append(x);
-     return x;
-}
-
-const refresh = [];
-for (const check of checks) {
-  const card = el(
-       document.getElementById("cards"),
-       "section",
-       ""
-  );
-
-  el(card, "h2", check.title);
-
-  el(card, "p", check.formula, "formula");
-
-  el(
-       card,
-       "p",
-       "Criterion source — " + check.source,
-       "source"
-  );
-
-  const grid = el(card, "div", "", "fields");
-
-  const controls = check.fields.map(
-       ([key, label, type]) => {
-            const box = el(grid, "label", label);
-
-            const select = Array.isArray(type);
-
-            const input = el(
-                 box,
-                 select ? "select" : "input",
-                 ""
-            );
-
-            input.required = true;
-            input.autocomplete = "off";
-
-            if (select) {
-                 /*
-                      No unit is preselected.
-                      Blank selections remain INVALID.
-                 */
-             input.add(new Option("Select…", ""));
-
-             for (const value of type) {
-                  input.add(new Option(value, value));
-             }
-
-         } else {
-             /*
-                  Text controls allow strict validation of the
-                  entire original input string.
-             */
-
-             input.type = "text";
-             input.spellcheck = false;
-
-             input.inputMode =
-                  type === "room" ? "text" : "decimal";
-
-             input.placeholder =
-                  type === "room"
-                    ? "Generic room ID"
-                    : type === "+"
-                      ? "> 0"
-                      : "≥ 0";
-         }
-
-         return input;
-     }
-);
-
-const buttons = el(card, "div", "", "actions");
-
-const demo = el(buttons, "button", "Use example");
-const clear = el(buttons, "button", "Clear");
-
-demo.type = "button";
-clear.type = "button";
-
-const snapshot = el(card, "p", "", "snapshot");
-
-const out = el(card, "p", "", "status");
-out.setAttribute("role", "status");
-out.setAttribute("aria-atomic", "true");
-
-/* -----------------------------------------------------
-   STRICT INPUT VALIDATION
-   ----------------------------------------------------- */
-
-function update() {
-  const z = {};
-  const errors = [];
-  const values = [];
-
-  /*
-       Invalidate the previous result before reading any
-       new value. An incomplete edit cannot retain PASS.
-  */
-
-  out.dataset.state = "INVALID";
-  out.textContent = "INVALID — Check inputs.";
-
-  check.fields.forEach(([key, label, type], i) => {
-       const input = controls[i];
-       const s = input.value.trim();
-
-       values.push(
-            label + " = " + (s || "[blank]")
-       );
-
-       let error = "";
-
-       /*
-            Check blanks before any numeric conversion.
-            Number("") is deliberately never used.
-       */
-
-       if (!s) {
-            error = "is required";
-
-       } else if (Array.isArray(type)) {
-            /*
-                 Validate the selected unit against the allowlist.
-            */
-  if (!type.includes(s)) {
-       error = "has an unsupported unit";
-  } else {
-       z[key] = s;
-  }
-
-} else if (type === "room") {
-  /*
-       A room identifier must contain at least one
-       letter or number.
-  */
-
-  if (!/[\p{L}\p{N}]/u.test(s)) {
-       error = "needs a room ID";
-  } else {
-       z[key] = s;
-  }
-
-} else if (
-  !/^(?:\d{1,9}(?:\.\d{1,6})?|\.\d{1,6})$/.test(s)
-) {
-  /*
-       Reject negative values, signs, hexadecimal,
-       exponent notation, partial numeric text,
-       Infinity, NaN and unsupported precision.
-  */
-
-  error =
-       "requires a nonnegative decimal " +
-       "within the stated precision";
-
-} else {
-  /*
-       Convert validated decimal text into an exact
-       integer number of millionths.
-  */
-
-  const [whole, fraction = ""] = s.split(".");
-
-  z[key] = BigInt(
-       (whole || "0") +
-               fraction.padEnd(6, "0")
-          );
-
-          /*
-               Every denominator and positive criterion must
-               be strictly greater than zero.
-          */
-
-          if (type === "+" && z[key] === 0n) {
-               error = "must be greater than zero";
-          }
-     }
-
-     input.setAttribute(
-          "aria-invalid",
-          String(!!error)
-     );
-
-     if (error) {
-          errors.push(label + " " + error);
-     }
-});
-
-/*
-     Print a full record of inputs and units.
-     User values are inserted only as plain text.
-*/
-
-snapshot.textContent =
-     "Inputs — " + values.join(" · ");
-
-/*
-     Calculation is prohibited until every required
-     field and unit in this check has validated.
-*/
-
-const [state, message] = errors.length
-     ? ["INVALID", errors.join(". ") + "."]
-     : check.run(z);
-
-out.dataset.state = state;
-out.textContent = state + " — " + message;
-     }
-
-     function fill(data) {
-          controls.forEach((input, i) => {
-            input.value = data[i] ?? "";
-          });
-
-          update();
-     }
-
-     demo.onclick = () => fill(check.demo);
-
-     clear.onclick = () => fill([]);
-
-     grid.addEventListener("input", update);
-     grid.addEventListener("change", update);
-
-     refresh.push(update);
-
-     /*
-          Blank initial forms must show INVALID.
-     */
-
-     update();
-}
-
-/* -------------------------------------------------------
-         REVALIDATE RESTORED AND PRINTED VALUES
-         ------------------------------------------------------- */
-
-window.addEventListener("pageshow", () => {
-     refresh.forEach(f => f());
-});
-
-window.addEventListener("beforeprint", () => {
-     refresh.forEach(f => f());
-});
-
-document.getElementById("print").onclick = () => {
-     window.print();
+'use strict';
+// Decimal inputs are exact multiples of 10^-6. No rounded display value drives a decision.
+const $=id=>document.getElementById(id);
+const S=1000000n;
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+ dp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6 12h3m-1.5-1.5v3M15 12h3"/>',
+ ach:'<path d="M2 8h11a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2.5-2.5M2 16h11a3 3 0 1 1-3 3"/>',
+ q:'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5m-9 5L3 7m9 5v10M7 4.8l9 5"/>',
+ conv:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4l4-4m-4 4 4 4"/>',
+ rec:'<circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6m-3 0v4m6 2 2-2"/>',
+ decay:'<path d="M3 3v17h18M6 5c2 9 6 11 14 11"/><path stroke-dasharray="1 3" d="M6 13h15"/>',
+ humidity:'<path d="M12 2S5 10 5 14a7 7 0 1 0 14 0c0-4-7-12-7-12ZM9 14q0 3 3 3"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>',
+ print:'<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Zm11-2h1"/>',
+ load:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+ clear:'<path d="M4 20h16M8 17l-5-5 10-10 7 7-8 8H8Zm0-10 7 7"/>'
 };
+function icon(key){return '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>';}
+for(const key of ['copy','print','load','clear'])$(key).insertAdjacentHTML('afterbegin',icon(key));
+function ratio(n,d=1n,max=6){
+ if(d<=0n)throw new Error('Invalid denominator');
+ const sign=n<0n?'-':'';n=n<0n?-n:n;
+ const whole=n/d;let rem=n%d,frac='';
+ while(rem && frac.length<max){rem*=10n;frac+=String(rem/d);rem%=d;}
+ if(whole===0n && rem && !/[1-9]/.test(frac))return sign+(Number(n)/Number(d)).toExponential(5);
+ return sign+String(whole)+(frac?'.'+frac:'')+(rem?'…':'');
+}
+const dec=n=>ratio(n,S);
+const signed=n=>(n>0n?'+':'')+dec(n);
+const real=n=>Number(n)/1e6;
+const nice=v=>v===0?'0':(Math.abs(v)<.00001||Math.abs(v)>=1e8)?v.toExponential(5):String(Number(v.toFixed(6)));
+const num=(id,label,demo,kind='positive',wide=false)=>({id,label,demo:String(demo),kind,wide});
+const sel=(id,label,options,demo,wide=false)=>({id,label,options,demo,kind:'select',wide});
+const aliases=['D-01','D-02','D-03','D-04','AL-01','AL-02','C-01','C-02','Room A','Room B','Room C','Airlock','Corridor'];
+const flowUnits=['m³/h','m³/min','L/s','m³/s'];
+const flowFactor={'m³/h':10n,'m³/min':600n,'L/s':36n,'m³/s':36000n}; // factor × 10
+const vol=()=>[num('v','Room volume V',100),sel('vu','Volume unit',['m³'],'m³')];
+const rate=()=>[num('a','Target ACH',15),sel('au','ACH unit',['h⁻¹'],'h⁻¹')];
+const conc=()=>sel('cu','Concentration unit',['particles/m³'],'particles/m³');
+const cmp=b=>b?'PASS':'FAIL';
+const pressureRules=[
+ ['Project example','10 Pa and 20 Pa are project examples. Enter a positive minimum for Room 1 relative to Room 2.'],
+ ['Regulatory guidance','EU GMP Annex 1 §4.14 gives 10 Pa as guidance for adjacent rooms of different grades. There is no universal minimum for every Grade D pair.']
+];
+const checks=[
+ {id:'dp',title:'Differential pressure',measure:'Signed difference',
+  help:'Choose two different room aliases. Use the same pressure reference for both readings.',
+  fields:[sel('r1','Reference room 1',aliases,'D-01'),sel('r2','Reference room 2',aliases,'AL-01'),num('p1','Pressure P1',22,'signed'),num('p2','Pressure P2',10,'signed'),num('min','Minimum ΔP',10),sel('pu','Pressure unit',['Pa'],'Pa')],
+  formula:'ΔP = P1 − P2\nCompare ΔP ≥ minimum',
+  sources:pressureRules,
+  validate(z,err){if(z.r1===z.r2)err('r2','Choose a different alias from Reference room 1.');},
+  run(z){
+   const dp=z.p1-z.p2,m=dp-z.min;
+   const dir=m===0n?'Exactly at the selected minimum.':dec(m<0n?-m:m)+' Pa '+(m<0n?'below':'above')+' the selected minimum.';
+   return {status:cmp(m>=0n),value:signed(dp),unit:'Pa',detail:z.r1+' minus '+z.r2+'. '+dir,plot:{type:'dp',x:real(dp),limit:real(z.min)}};
+  }
+ },
+ {id:'ach',title:'Air changes per hour',nav:'Air changes (ACH)',measure:'Supply ACH',
+  help:'Enter the total supply airflow and the volume of the same room. Choose the minimum ACH for comparison.',
+  fields:[num('q','Supply airflow Q',1800,'nonnegative'),sel('qu','Supply airflow unit',flowUnits,'m³/h'),...vol(),...rate()],
+  formula:'ACH = Q (m³/h) ÷ V (m³)\nCompare ACH ≥ target ACH',
+  sources:[['Template example','The target is an editable project input. No universal Grade D ACH limit is assumed.'],['Unit conversion','To obtain m³/h, multiply m³/min by 60, L/s by 3.6, or m³/s by 3,600.']],
+  run(z){
+   const q=z.q*flowFactor[z.qu],v=z.v*10n;
+   return {status:cmp(q*S>=z.a*v),value:ratio(q,v),unit:'h⁻¹',detail:'Supply airflow '+ratio(q,10n*S,7)+' m³/h. Target ≥ '+dec(z.a)+' h⁻¹.',plot:{type:'ach',x:Number(q)/Number(v),limit:real(z.a)}};
+  }
+ },
+ {id:'q',title:'Required airflow',measure:'Required supply',
+  help:'Calculate supply airflow from a design target and room volume. Choose the result unit.',
+  fields:[...rate(),...vol(),sel('out','Output airflow unit',flowUnits,'m³/h',true)],
+  formula:'Q (m³/h) = target ACH × V (m³)',
+  sources:[['Engineering formula','The selected ACH is a design input. This result has no acceptance criterion.'],['Unit conversion','Divide m³/h by 60 for m³/min, by 3.6 for L/s, or by 3,600 for m³/s.']],
+  run(z){const q=z.a*z.v;return {status:'RESULT',value:ratio(q*10n,S*S*flowFactor[z.out],12),unit:z.out,detail:dec(z.a)+' h⁻¹ × '+dec(z.v)+' m³ = '+ratio(q,S*S,12)+' m³/h.'};}
+ },
+ {id:'conv',title:'Pressure conversion',measure:'Converted value',
+  help:'Select the starting unit. The conversion preserves the sign of a pressure difference.',
+  fields:[num('value','Pressure value',2,'signed'),sel('unit','Input pressure unit',['mmH₂O','Pa'],'mmH₂O')],
+  formula:'Pa = mmH₂O × 9.80665\nmmH₂O = Pa ÷ 9.80665',
+  sources:[['Conversion factor','NIST SP 811, Appendix B.8. One conventional millimetre of water equals 9.80665 Pa.'],['Scope','Unit conversion only. No pass/fail criterion applies.']],
+  run(z){
+   const mm=z.unit==='mmH₂O';
+   return {status:'RESULT',value:mm?ratio(z.value*980665n,S*100000n,11):ratio(z.value*100000n,S*980665n,9),unit:mm?'Pa':'mmH₂O',detail:'Input '+dec(z.value)+' '+z.unit+'. '+(mm?'Multiply':'Divide')+' by 9.80665.'};
+  }
+ },
+ {id:'rec',title:'Recovery endpoint',measure:'Confirming time',
+  help:'t = 0 is the end of the challenge when aerosol generation stops. Enter two consecutive readings at the same location, in seconds from t = 0. Use the first qualifying pair.',
+  fields:[sel('tu','Time unit for t1 and t2',['s'],'s'),conc(),num('t1','First time t1',870,'nonnegative'),num('t2','Confirming time t2',900,'nonnegative'),num('a1','t1 · ≥0.5 µm',3520000,'nonnegative'),num('a2','t2 · ≥0.5 µm',3400000,'nonnegative'),num('b1','t1 · ≥5.0 µm',29300,'nonnegative'),num('b2','t2 · ≥5.0 µm',28000,'nonnegative')],
+  formula:'0 ≤ t1 < t2  ·  t2 − t1 = 30 s\nBoth channels at both readings\nEndpoint (min) = t2 ÷ 60\nExample criterion ≤ 15.0 min',
+  sources:[['Grade D at rest','EU GMP Annex 1 §4.27, Table 1. Cumulative concentrations per m³ must be ≤3,520,000 at ≥0.5 µm and ≤29,300 at ≥5.0 µm for this comparison.'],['Template example','Two consecutive dual-channel passes 30 s apart. Use t2 and compare with ≤15.0 min (900 s). The worksheet evaluates the supplied pair only.'],['Regulatory guidance','Annex 1 §4.29(iii) <20 min is clean-up guidance only, not the recovery criterion.']],
+  validate(z,err){
+   if(z.t2<=z.t1)err('t2','Must be later than First time t1.');
+   else if(z.t2-z.t1!==30n*S)err('t2','Must be exactly 30 s after First time t1.');
+   for(const i of [1,2])if(z['b'+i]>z['a'+i])err('b'+i,'Cannot exceed the same reading’s ≥0.5 µm concentration.');
+  },
+  run(z){
+   const misses=[];
+   for(const i of [1,2]){
+    if(z['a'+i]>3520000n*S)misses.push('t'+i+' · ≥0.5 µm');
+    if(z['b'+i]>29300n*S)misses.push('t'+i+' · ≥5.0 µm');
+   }
+   if(misses.length)return {status:'FAIL',value:'No endpoint',unit:'',detail:'Above limit at '+misses.join(' and ')+'. Two qualifying readings are required.'};
+   const ok=z.t2<=900n*S;
+   return {status:cmp(ok),value:ratio(z.t2,60n*S,8),unit:'min',detail:'Both readings meet both channel limits. t2 = '+dec(z.t2)+' s, '+(ok?'within':'above')+' the 900 s example limit.',plot:{type:'rec',x:real(z.t2),limit:900}};
+  }
+ },
+ {id:'decay',title:'Particle decay estimate',nav:'Particle decay',measure:'Time to target',
+  help:'ESTIMATE only. Use the same particle channel and a lower, positive target. Enter the effective clean-air rate.',
+  fields:[num('c','Initial concentration C₀',1000000),num('g','Target concentration',10000),conc(),sel('ku','Effective ACH unit',['h⁻¹'],'h⁻¹'),num('k','Effective ACH k',12),num('t','Elapsed time',10,'nonnegative'),sel('tu','Elapsed time unit',['min','s'],'min',true)],
+  formula:'C(t) = C₀ × exp(−k × t / 60)\nTime (min) = 60/k × ln(C₀/Ctarget)\nt in minutes · 0 < Ctarget < C₀',
+  sources:[['Model estimate','ESTIMATE, not a criterion. This model cannot confirm a measured recovery endpoint. Effective clean-air ACH may differ from supply ACH.'],['Assumptions','Perfect mixing, constant effective clean-air rate, zero background and no ongoing source. Exponential dilution model, CDC Appendix B, Air.']],
+  validate(z,err){if(z.g>=z.c)err('g','Must be below Initial concentration C₀.');},
+  run(z){
+   const c=real(z.c),k=real(z.k),t=real(z.t)/(z.tu==='s'?60:1);
+   // log1p preserves a small difference even for very close concentrations.
+   const tGoal=60/k*Math.log1p(Number(z.c-z.g)/Number(z.g));
+   const value=c*Math.exp(-k*t/60);
+   const estimated=value<1e-300?'below 1 × 10⁻³⁰⁰':nice(value);
+   return {status:'ESTIMATE',value:'≈ '+nice(tGoal),unit:'min',detail:'At '+dec(z.t)+' '+z.tu+', estimated concentration is '+estimated+' particles/m³. No acceptance decision.',plot:{type:'decay',k,tGoal,t}};
+  }
+ },
+ {id:'humidity',title:'Humidity ratio',measure:'Water per kg of dry air',
+  help:'Enter total absolute pressure P and water vapor partial pressure Pv in the same unit. Relative humidity (%) cannot be entered as Pv.',
+  fields:[num('p','Total pressure P',100),num('pv','Vapor pressure Pv',1.8,'nonnegative'),sel('hu','Shared pressure unit',['kPa','Pa','hPa'],'kPa',true)],
+  formula:'W (g/kg) = 1000 × 0.621945 × Pv / (P − Pv)\n0 ≤ Pv < P',
+  sources:[['Engineering formula','ASHRAE Handbook—Fundamentals, Chapter 1, Psychrometrics. W is grams of water vapor per kilogram of dry air.'],['Scope','Calculation helper only. Compare the result with the site-approved criterion separately.']],
+  validate(z,err){if(z.pv>=z.p)err('pv','Must be below Total pressure P so P − Pv is positive.');},
+  run(z){return {status:'RESULT',value:ratio(621945n*z.pv,1000n*(z.p-z.pv),8),unit:'g/kg',detail:'Dry-air basis. P − Pv = '+dec(z.p-z.pv)+' '+z.hu+'.'};}
+ }
+];
+function sample(check){return Object.fromEntries(check.fields.map(f=>[f.id,f.demo]));}
+const data=checks.map(sample);
+const origin=checks.map(c=>Object.fromEntries(c.fields.map(f=>[f.id,'example'])));
+function evaluate(check,raw){
+ const z={},issues={};
+ const err=(id,msg)=>{issues[id]=msg;};
+ for(const f of check.fields){
+  const value=String(raw[f.id]??'').trim();
+  if(f.kind==='select'){
+   if(!f.options.includes(value))err(f.id,'Select '+(f.id.startsWith('r')?'a room alias.':'a valid unit.'));
+   else z[f.id]=value;
+   continue;
+  }
+  if(!value){err(f.id,'Required.');continue;}
+  if(!/^[+-]?(?:\d{1,9}(?:\.\d{1,6})?|\.\d{1,6})$/.test(value)){
+   err(f.id,'Use a decimal number, up to 9 whole and 6 fractional digits.');continue;
+  }
+  const [whole,fraction='']=value.replace(/^[+-]/,'').split('.');
+  const n=(BigInt(whole||0)*S+BigInt(fraction.padEnd(6,'0')))*(value.startsWith('-')?-1n:1n);
+  if(f.kind==='positive'&&n<=0n)err(f.id,'Must be greater than zero.');
+  else if(f.kind==='nonnegative'&&n<0n)err(f.id,'Must be zero or greater.');
+  else z[f.id]=n;
+ }
+ if(!Object.keys(issues).length && check.validate)check.validate(z,err);
+ const errors=check.fields.filter(f=>issues[f.id]).map(f=>f.label+' — '+issues[f.id]);
+ if(errors.length)return {status:'INVALID',issues,errors,detail:errors.join(' ')};
+ return {...check.run(z),issues:{},errors:[]};
+}
+// SVGs are drawn from numbers only. All decisions are also provided as text.
+function chart(r){
+ const p=r.plot;
+ if(!p)return '';
+ let body='';
+ const ink='#49616b',accent=r.status==='FAIL'?'#ad3434':'#00776a';
+ if(p.type==='decay'){
+  const end=p.tGoal*1.2,points=[];
+  for(let i=0;i<=120;i++)points.push((12+2.3*i)+','+(62-54*Math.exp(-p.k*end*(i/120)/60)));
+  body='<path d="M12 7V62H288" fill="none" stroke="#9da8a8"/><polygon points="12,62 '+points.join(' ')+' 288,62" fill="#f4b94c" opacity=".22"/><polyline points="'+points.join(' ')+'" fill="none" stroke="#955b0d" stroke-width="2.5"/><path d="M242 7V62" stroke="#815420" stroke-dasharray="3 3"/><text x="12" y="79">0 min</text><text x="242" y="79" text-anchor="middle">Target time</text>';
+ }else{
+  const isDP=p.type==='dp', max=Math.max(p.limit,Math.abs(p.x))*1.28;
+  const start=isDP?-max*.6:0,lo=Math.min(start,p.x<0?p.x*1.15:0);
+  const pos=x=>10+280*(x-lo)/(max-lo),zero=pos(0),x=pos(p.x),threshold=pos(p.limit);
+  const label=p.type==='rec'?'900 s':(isDP?'+':'')+nice(p.limit)+(isDP?' Pa':' h⁻¹');
+  body='<rect x="10" y="34" width="280" height="8" rx="4" fill="#cedee0"/><rect x="'+Math.min(x,zero)+'" y="34" width="'+Math.abs(x-zero)+'" height="8" rx="4" fill="'+accent+'"/>';
+  for(let i=0;i<=28;i++)body+='<path d="M'+(10+10*i)+' 47v'+(i%4===0?7:4)+'" stroke="#8ba4a9"/>';
+  body+='<path d="M'+zero+' 27V53" stroke="'+ink+'"/><text x="'+zero+'" y="69" text-anchor="middle">0</text><path d="M'+threshold+' 21V52" stroke="#285467" stroke-width="1.5" stroke-dasharray="3 2"/><text x="'+Math.min(245,Math.max(60,threshold))+'" y="14" text-anchor="middle" font-weight="600">'+(p.type==='rec'?'Limit ':'Min ')+esc(label)+'</text><circle cx="'+x+'" cy="38" r="6.5" fill="'+accent+'" stroke="white" stroke-width="2"/>';
+ }
+ return '<figure class="chart" aria-hidden="true"><svg viewBox="0 0 300 84" fill="'+ink+'" font-family="Arial,sans-serif" font-size="12">'+body+'</svg></figure>';
+}
+let active=0,timer;
+const sameAsExample=i=>checks[i].fields.every(f=>origin[i][f.id]==='example');
+const exampleCount=i=>checks[i].fields.filter(f=>origin[i][f.id]==='example').length;
+const flag=i=>checks[i].fields.every(f=>!data[i][f.id])?'Blank worksheet':sameAsExample(i)?'Example data — replace all values before use':exampleCount(i)>0?'Edited inputs — example values remain in '+exampleCount(i)+' of '+checks[i].fields.length+' fields':'Edited inputs (no example values remain)';
+function notify(s){clearTimeout(timer);$('notice').textContent=s;timer=setTimeout(()=>{$('notice').textContent='';},2600);}
+function makeFields(){
+ const check=checks[active],raw=data[active];
+ $('fields').innerHTML=check.fields.map(f=>{
+  const id=check.id+'-'+f.id,val=raw[f.id];
+  const attr='id="'+id+'" data-key="'+f.id+'" required aria-label="'+esc(f.label)+'" aria-describedby="'+id+'-error"';
+  let control;
+  if(f.kind==='select'){
+   const placeholder=f.id.startsWith('r')?'Select room':'Select unit';
+   control='<select '+attr+'><option value="">'+placeholder+'</option>'+f.options.map(opt=>'<option value="'+esc(opt)+'"'+(opt===val?' selected':'')+'>'+esc(opt)+'</option>').join('')+'</select>';
+  }else{
+   control='<input '+attr+' type="text" inputmode="decimal" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Enter value" value="'+esc(val)+'"'+(f.kind==='signed'?' class="signed"':'')+'>';
+   if(f.kind==='signed')control+='<button type="button" data-flip="'+id+'" aria-label="Reverse sign of '+esc(f.label)+'" title="Reverse sign">±</button>';
+  }
+  return '<div class="field'+(f.wide?' wide':'')+'"><label for="'+id+'">'+esc(f.label)+'<span class="exmark" data-ex="'+f.id+'"></span></label><div class="control">'+control+'</div><div class="error" id="'+id+'-error"></div></div>';
+ }).join('');
+}
+function resultText(r){
+ if(r.status==='INVALID')return 'INVALID — '+r.detail;
+ return r.status+' — '+r.value+(r.unit?' '+r.unit:'')+'. '+r.detail;
+}
+function update(){
+ $('printout').replaceChildren();
+ const check=checks[active],r=evaluate(check,data[active]);
+ $('flag').textContent=flag(active);
+ document.querySelectorAll('[data-ex]').forEach(el=>{const f=check.fields.find(x=>x.id===el.dataset.ex);el.textContent=(f&&origin[active][f.id]==='example')?'· example value':'';});
+ for(const f of check.fields){
+  const id=check.id+'-'+f.id,issue=r.issues[f.id]||'';
+  $(id).setAttribute('aria-invalid',String(Boolean(issue)));
+  $(id+'-error').textContent=issue;
+ }
+ const result=$('result');
+ result.dataset.state=r.status;
+ const invalid=r.status==='INVALID';
+ let body='<div class="caption"><span class="smallcap">'+esc(invalid?'Input review':check.measure)+'</span><span class="badge">'+r.status+'</span></div>';
+ if(invalid)body+='<ul class="errors">'+r.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
+ else{
+  body+='<div class="measure'+(r.value.length>8?' long':'')+'">'+esc(r.value)+' <small>'+esc(r.unit)+'</small></div>';
+  body+=chart(r)+'<p class="detail">'+esc(r.detail)+'</p>';
+ }
+ body+='<div class="formula"><span class="smallcap">Formula</span><code>'+esc(check.formula)+'</code></div>';
+ result.innerHTML=body;
+}
+function render(){
+ const check=checks[active];
+ document.querySelectorAll('#nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i===active)));
+ $('index').textContent=active===6?'Helper':'Check 0'+(active+1)+' / 06';
+ $('jump').value=String(active);
+ $('heading').textContent=check.title;
+ $('help').textContent=check.help;
+ $('hint').textContent='All fields required. Use a decimal point, up to 9 whole and 6 fractional digits. '+(check.id==='decay'?'Estimates are rounded.':'An ellipsis marks truncated digits.');
+ $('sources').innerHTML=check.sources.map(([label,info])=>'<div class="source"><strong>'+esc(label)+'</strong><p>'+esc(info)+'</p></div>').join('');
+ makeFields();update();
+}
+function changeSection(i){
+ active=i;render();
+ notify(checks[i].title+' · '+flag(i));
+}
+checks.forEach((check,i)=>{
+ if(i===0||i===6)$('nav').insertAdjacentHTML('beforeend','<div class="smallcap navcap'+(i===6?' line':'')+'">'+(i===0?'Calculations':'Helper')+'</div>');
+ const b=document.createElement('button');
+ b.type='button';b.className='navitem';b.setAttribute('aria-label',check.title);b.setAttribute('aria-controls','heading');
+ b.innerHTML=icon(check.id)+'<span>'+esc(check.nav||check.title)+'</span>';
+ b.addEventListener('click',()=>changeSection(i));$('nav').append(b);
+ $('jump').add(new Option((i===6?'Helper':'0'+(i+1))+' · '+check.title,String(i)));
+});
+$('jump').addEventListener('change',e=>changeSection(Number(e.target.value)));
+function syncInput(e){
+ const el=e.target;
+ if(!el.dataset.key)return;
+ data[active][el.dataset.key]=el.value;
+ origin[active][el.dataset.key]='user';
+ update();
+}
+$('fields').addEventListener('input',syncInput);
+$('fields').addEventListener('change',syncInput);
+$('fields').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-flip]');
+ if(!btn)return;
+ const el=$(btn.dataset.flip),s=el.value.trim();
+ if(/^[+-]?(?:\d{1,9}(?:\.\d{1,6})?|\.\d{1,6})$/.test(s)){
+  el.value=s.startsWith('-')?s.slice(1):'-'+s.replace(/^\+/,'');
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+ }else el.focus();
+});
+$('load').addEventListener('click',()=>{
+ data[active]=sample(checks[active]);origin[active]=Object.fromEntries(checks[active].fields.map(f=>[f.id,'example']));makeFields();update();notify('Example loaded for this check.');
+});
+$('clear').addEventListener('click',()=>{
+ data[active]=Object.fromEntries(checks[active].fields.map(f=>[f.id,'']));origin[active]=Object.fromEntries(checks[active].fields.map(f=>[f.id,'user']));
+ makeFields();update();notify('Current check cleared.');
+});
+// No arbitrary input string is copied. Only known aliases, known units and numeric text leave the form.
+function cleanValue(f,raw){
+ const s=String(raw??'').trim();
+ if(!s)return '[blank]';
+ if(f.options)return f.options.includes(s)?s:'[invalid selection]';
+ return /^[+-]?(?:\d{1,9}(?:\.\d{1,6})?|\.\d{1,6})$/.test(s)?s:'[invalid entry omitted]';
+}
+function reports(){
+ const ids=$('scope').value==='all'?checks.map((c,i)=>i):[active];
+ return ids.map(i=>{
+  const c=checks[i],z=data[i],r=evaluate(c,z);
+  return {name:c.title+' · '+flag(i),items:c.fields.map(f=>[f.label,cleanValue(f,z[f.id])]),formula:c.formula,result:resultText(r),sources:c.sources,zero:c.id==='rec'?'t = 0 is aerosol generation stop. Times are elapsed seconds.':''};
+ });
+}
+const title='Grade D HVAC checker | V6';
+const scopeText='EU GMP Grade D only. No PQ, site execution or sign-off. Comparisons apply only to the inputs and example criteria shown.';
+function summary(){
+ const records=reports().map(r=>[r.name,r.zero,...r.items.map(([name,v])=>name+' = '+v),r.formula,r.result,...r.sources.map(([k,v])=>k+' — '+v)].filter(Boolean).join('\n'));
+ return [title,$('limit').textContent,scopeText,...records,$('disclaimer').textContent].join('\n\n');
+}
+function preparePrint(){
+ $('printout').classList.toggle('multi',$('scope').value==='all');
+ $('printout').innerHTML='<h1>'+title+'</h1><p>'+esc($('limit').textContent)+'</p><p>'+scopeText+'</p>'+reports().map(r=>
+  '<section class="printcard"><h2>'+esc(r.name)+'</h2>'+(r.zero?'<p>'+esc(r.zero)+'</p>':'')+
+  '<dl>'+r.items.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
+  '<code>'+esc(r.formula)+'</code><p class="b">'+esc(r.result)+'</p>'+
+  r.sources.map(([k,v])=>'<p><b>'+esc(k)+'</b> — '+esc(v)+'</p>').join('')+'</section>').join('')+
+  '<div class="end">'+esc($('disclaimer').textContent)+'</div>';
+}
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',()=>{$('printout').replaceChildren();});
+$('print').addEventListener('click',()=>{preparePrint();window.print();});
+$('copy').addEventListener('click',async()=>{
+ const text=summary();
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('Clipboard unavailable');
+  await navigator.clipboard.writeText(text);notify('Plain text summary copied.');
+ }catch{
+  $('manual').value=text;$('fallback').showModal();$('manual').focus();$('manual').select();
+  try{if(document.execCommand('copy')){$('fallback').close();notify('Plain text summary copied.');}}catch{/* Keep the selectable text available. */}
+ }
+});
+$('selecttext').addEventListener('click',()=>{$('manual').focus();$('manual').select();});
+$('close').addEventListener('click',()=>$('fallback').close());
+$('fallback').addEventListener('close',()=>{$('manual').value='';});
+render();
 </script>
 </body>
 </html>
