@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
-<title>Grade D HVAC checker · V6</title>
+<title>Grade D HVAC checker · V10</title>
 <style>
 :root{--navy:#112e3c;--ink:#142f3d;--muted:#4b6370;--line:#d7e2e5;--teal:#006b62;--tint:#e2f4f0;--bad:#a52b32;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
@@ -100,6 +100,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .chart svg{display:block;width:100%;height:auto;max-height:97px}
 .formula{margin-top:auto;padding-top:13px;border-top:1px solid #bccfd2}
 .formula code,.printcard code{display:block;font:600 13px/1.6 var(--mono);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.warn{background:#fff3d6;border:1px solid #e3c37a;color:#6b4e00;border-radius:8px;padding:9px 11px;font-size:13px;font-weight:600}
 .errors{margin:0;padding-left:17px;color:#862c30;font-size:13px}
 .errors li+li{margin-top:4px}
 .exmark{color:#955b0d;font-size:11px;font-weight:600;margin-left:4px;white-space:nowrap}
@@ -134,7 +135,7 @@ dialog textarea{height:44vh;font:14px/1.5 var(--mono);margin:14px 0}
  #printout.multi{font-size:9.5pt;line-height:1.28}
  #printout.multi .printcard{padding:5pt 0;margin-top:6pt}
  #printout.multi .printcard:nth-of-type(5){break-before:page;page-break-before:always;margin-top:0;border-top:0}
- #printout.multi .printcard:nth-of-type(5)::before{content:"Grade D HVAC checker  /  V6";display:block;font-size:10pt;font-weight:700;border-bottom:1pt solid #6b818b;margin-bottom:8pt;padding-bottom:5pt}
+ #printout.multi .printcard:nth-of-type(5)::before{content:"Grade D HVAC checker  /  V10";display:block;font-size:10pt;font-weight:700;border-bottom:1pt solid #6b818b;margin-bottom:8pt;padding-bottom:5pt}
  #printout.multi p{margin:3pt 0}
  #printout.multi code{line-height:1.35}
  .printcard dl{display:grid;grid-template-columns:1fr 1fr;gap:2pt 12pt;margin:6pt 0}
@@ -148,7 +149,7 @@ dialog textarea{height:44vh;font:14px/1.5 var(--mono);margin:14px 0}
 <header class="top">
  <div class="wrap mast">
   <div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M3 12h17a4.5 4.5 0 1 0-4.5-4.5M6 18h22a4 4 0 1 0-4-4M3 24h17a4.5 4.5 0 1 1-4.5 4.5"/></svg>EU GMP <span style="color:#81b2b4">/</span> Grade D</div>
-  <div class="byline"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Offline worksheet</span><span class="draft">V6</span></div>
+  <div class="byline"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Offline worksheet</span><span class="draft">V10</span></div>
  </div>
 </header>
 <main class="wrap">
@@ -157,6 +158,7 @@ dialog textarea{height:44vh;font:14px/1.5 var(--mono);margin:14px 0}
   <div class="exports" role="group" aria-label="Copy and print options">
    <select id="scope" aria-label="Scope for copying and printing" title="Applies to Copy summary and Print"><option value="one">Current check</option><option value="all">All checks</option></select>
    <button type="button" id="copy" class="mainbtn" aria-label="Copy summary"><span>Copy summary</span></button>
+   <button type="button" id="csv" aria-label="Download CSV" title="Download selected scope as CSV"><span>Download CSV</span></button>
    <button type="button" id="print" class="print" aria-label="Print" title="Print selected scope"><span>Print</span></button>
   </div>
  </div>
@@ -187,7 +189,7 @@ dialog textarea{height:44vh;font:14px/1.5 var(--mono);margin:14px 0}
 <footer class="wrap">
  <div class="foot">
   <p id="disclaimer">These templates and this checker are an editable drafting baseline only. Site adaptation, review and approval by your QA/QP remain your organization's responsibility. They do not guarantee audit-ready documents or regulatory acceptance. All examples are de-identified and generic. Do not insert confidential site data into shared copies.</p>
-  <a href="https://shenli4.gumroad.com/l/grade-d-plant-validation-bundle?utm_source=checker&utm_medium=organic&utm_campaign=gmp_checker_v6_20261231" rel="noreferrer noopener" target="_blank">View Plant Bundle <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+  <a href="https://shenli4.gumroad.com/l/grade-d-plant-validation-bundle?utm_source=checker&utm_medium=organic&utm_campaign=gmp_checker_v10_20270101" rel="noreferrer noopener" target="_blank">View Plant Bundle <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
  </div>
 </footer>
 <div id="notice" role="status" aria-live="polite"></div>
@@ -208,7 +210,7 @@ const icons={
  decay:'<path d="M3 3v17h18M6 5c2 9 6 11 14 11"/><path stroke-dasharray="1 3" d="M6 13h15"/>',
  humidity:'<path d="M12 2S5 10 5 14a7 7 0 1 0 14 0c0-4-7-12-7-12ZM9 14q0 3 3 3"/>',
  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>',
- print:'<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Zm11-2h1"/>',
+ print:'<path d="M6 9V3h12v6M6 17H3V10h18v8h-3M6 14h12v7H6Zm11-2h1"/>',
  load:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
  clear:'<path d="M4 20h16M8 17l-5-5 10-10 7 7-8 8H8Zm0-10 7 7"/>'
 };
@@ -327,6 +329,23 @@ const checks=[
 function sample(check){return Object.fromEntries(check.fields.map(f=>[f.id,f.demo]));}
 const data=checks.map(sample);
 const origin=checks.map(c=>Object.fromEntries(c.fields.map(f=>[f.id,'example'])));
+
+function sanityWarnings(check,raw,r,z){
+ const w=[];const n=id=>{const v=parseFloat(raw[id]);return Number.isFinite(v)?v:null;};
+ if(r.status==='INVALID')return w;
+ if(check.id==='ach'&&z.q*flowFactor[z.qu]>200n*z.v*10n)w.push('ACH above 200 h\u207b\u00b9. Check units and inputs.'); // exact untruncated comparison
+ if(check.id==='q'&&n('a')!==null&&n('a')>200)w.push('Target ACH above 200 h\u207b\u00b9. Check units and inputs.');
+ if(check.id==='dp'&&(z.p1-z.p2>100n*S||z.p2-z.p1>100n*S))w.push('|\u0394P| above 100 Pa. Check units, sign and pressure reference.');
+ if(check.id==='dp'&&n('p1')!==null&&n('p2')!==null&&(Math.abs(n('p1'))>500||Math.abs(n('p2'))>500))w.push('Pressure reading above 500 Pa. Check it is a room differential, not absolute pressure.');
+ if(check.id==='humidity'&&n('p')!==null&&raw.hu==='kPa'&&(n('p')<50||n('p')>120))w.push('Total pressure outside 50\u2013120 kPa. Check unit selection (Pa vs kPa).');
+ if(check.id==='decay'&&n('k')!==null&&n('k')>200)w.push('Effective ACH above 200 h\u207b\u00b9. Check units and inputs.');
+ if(check.id==='rec'){
+  const over=[];
+  for(const [id,label,limit] of [['a1','t1 \u00b7 \u22650.5 \u00b5m',35200000],['a2','t2 \u00b7 \u22650.5 \u00b5m',35200000],['b1','t1 \u00b7 \u22655.0 \u00b5m',293000],['b2','t2 \u00b7 \u22655.0 \u00b5m',293000]])if(n(id)!==null&&n(id)>limit)over.push(label);
+  if(over.length)w.push('Particle concentration more than 10x the Grade D limit at '+over.join(' and ')+'. Check sampled volume and units.');
+ }
+ return w;
+}
 function evaluate(check,raw){
  const z={},issues={};
  const err=(id,msg)=>{issues[id]=msg;};
@@ -349,8 +368,8 @@ function evaluate(check,raw){
  }
  if(!Object.keys(issues).length && check.validate)check.validate(z,err);
  const errors=check.fields.filter(f=>issues[f.id]).map(f=>f.label+' — '+issues[f.id]);
- if(errors.length)return {status:'INVALID',issues,errors,detail:errors.join(' ')};
- return {...check.run(z),issues:{},errors:[]};
+ if(errors.length)return {status:'INVALID',issues,errors,warnings:[],detail:errors.join(' ')};
+ const r=check.run(z);return {...r,issues:{},errors:[],warnings:sanityWarnings(check,raw,r,z)};
 }
 // SVGs are drawn from numbers only. All decisions are also provided as text.
 function chart(r){
@@ -396,7 +415,7 @@ function makeFields(){
 }
 function resultText(r){
  if(r.status==='INVALID')return 'INVALID — '+r.detail;
- return r.status+' — '+r.value+(r.unit?' '+r.unit:'')+'. '+r.detail;
+ return r.status+' — '+r.value+(r.unit?' '+r.unit:'')+'. '+r.detail+((r.warnings||[]).length?' Warning: '+r.warnings.join(' '):'');
 }
 function update(){
  $('printout').replaceChildren();
@@ -415,7 +434,7 @@ function update(){
  if(invalid)body+='<ul class="errors">'+r.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
  else{
   body+='<div class="measure'+(r.value.length>8?' long':'')+'">'+esc(r.value)+' <small>'+esc(r.unit)+'</small></div>';
-  body+=chart(r)+'<p class="detail">'+esc(r.detail)+'</p>';
+  body+=chart(r)+'<p class="detail">'+esc(r.detail)+'</p>'+(r.warnings||[]).map(x=>'<p class="warn">Warning \u2014 '+esc(x)+'</p>').join('');
  }
  body+='<div class="formula"><span class="smallcap">Formula</span><code>'+esc(check.formula)+'</code></div>';
  result.innerHTML=body;
@@ -483,7 +502,7 @@ function reports(){
   return {name:c.title+' · '+flag(i),items:c.fields.map(f=>[f.label,cleanValue(f,z[f.id])]),formula:c.formula,result:resultText(r),sources:c.sources,zero:c.id==='rec'?'t = 0 is aerosol generation stop. Times are elapsed seconds.':''};
  });
 }
-const title='Grade D HVAC checker | V6';
+const title='Grade D HVAC checker | V10';
 const scopeText='EU GMP Grade D only. No PQ, site execution or sign-off. Comparisons apply only to the inputs and example criteria shown.';
 function summary(){
  const records=reports().map(r=>[r.name,r.zero,...r.items.map(([name,v])=>name+' = '+v),r.formula,r.result,...r.sources.map(([k,v])=>k+' — '+v)].filter(Boolean).join('\n'));
@@ -514,6 +533,21 @@ $('copy').addEventListener('click',async()=>{
 $('selecttext').addEventListener('click',()=>{$('manual').focus();$('manual').select();});
 $('close').addEventListener('click',()=>$('fallback').close());
 $('fallback').addEventListener('close',()=>{$('manual').value='';});
+$('csv').addEventListener('click',()=>{
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const meta=[['About','Title',title],['About','Limit',$('limit').textContent],['About','Scope',scopeText],
+  ['Recovery criterion','Time origin t = 0','t = 0 is the end of the challenge when aerosol generation stops. t1 and t2 are elapsed seconds from t = 0; t2 must be exactly 30 s after t1.'],
+  ['Recovery criterion','Particle limits (Grade D at rest)','EU GMP Annex 1 \u00a74.27 Table 1: cumulative concentration must be \u22643,520,000 particles/m\u00b3 at \u22650.5 \u00b5m and \u226429,300 particles/m\u00b3 at \u22655.0 \u00b5m, at both readings (t1 and t2, both channels). Example endpoint criterion: t2 \u2264 900 s (15.0 min).'],
+  ['Disclaimer','1. Drafting baseline','These templates and this checker are an editable drafting baseline only.'],
+  ['Disclaimer','2. Site QA/QP responsibility',"Site adaptation, review and approval by your QA/QP remain your organization's responsibility."],
+  ['Disclaimer','3. No audit guarantee','They do not guarantee audit-ready documents or regulatory acceptance.'],
+  ['Disclaimer','4. De-identified examples','All examples are de-identified and generic. Do not insert confidential site data into shared copies.']];
+ const rows=[['Check','Field','Value'],...meta,...reports().flatMap(r=>[[r.name,'Result',r.result],[r.name,'Formula',r.formula.replace(/\n/g,' ')],...(r.zero?[[r.name,'Time origin',r.zero]]:[]),...r.items.map(([k,v])=>[r.name,k,v]),...r.sources.map(([k,v])=>[r.name,'Source \u2014 '+k,v])])];
+ const csv='\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='Grade-D-HVAC-checker-v10.csv';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);notify('CSV download requested.');
+});
 render();
 </script>
 </body>
